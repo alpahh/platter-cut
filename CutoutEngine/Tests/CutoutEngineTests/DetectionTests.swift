@@ -37,7 +37,7 @@ enum Canvas {
         ctx.fill(CGRect(x: 0, y: 1450, width: width, height: 4))
     }
 
-    static func lockScreen(card: CGRect) -> RGBAImage {
+    static func lockScreen(card: CGRect, notifications: [CGRect] = []) -> RGBAImage {
         make(width: 1206, height: 2622) { ctx in
             wallpaper(ctx, width: 1206, height: 2622)
             let g = CardGeometry(rect: card, cornerRadius: 72)
@@ -46,6 +46,21 @@ enum Canvas {
             ctx.setFillColor(gray(255))
             ctx.fill(CGRect(x: card.minX + 240, y: card.minY + 60, width: 600, height: 40))
             ctx.fill(CGRect(x: card.minX + 60, y: card.minY + 230, width: 1000, height: 14))
+            for n in notifications {
+                let ng = CardGeometry(rect: n, cornerRadius: 69)
+                fill(ctx, ng, gray(225))
+                fill(ctx, GlassStyle.inset(ng, by: 2), gray(75))
+                ctx.setFillColor(gray(255))
+                ctx.fill(CGRect(x: n.minX + 160, y: n.minY + 50, width: 500, height: 30))
+                ctx.setFillColor(gray(190))
+                ctx.fill(CGRect(x: n.minX + 160, y: n.minY + 110, width: 700, height: 26))
+            }
+        }
+    }
+
+    static func notificationStack(from top: CGFloat, count: Int, height: CGFloat = 216, gap: CGFloat = 24, margin: CGFloat = 42) -> [CGRect] {
+        (0..<count).map { i in
+            CGRect(x: margin, y: top + CGFloat(i) * (height + gap), width: 1206 - 2 * margin, height: height)
         }
     }
 
@@ -79,6 +94,56 @@ struct DetectionTests {
         #expect(Self.close(layout.card.rect, expected, tolerance: 1), "\(layout.card.rect)")
         #expect(layout.card.cornerStyle == .continuous)
         #expect(layout.card.cornerRadius == 72)
+    }
+
+    struct NotificationCase: Sendable, CustomTestStringConvertible {
+        var name: String
+        var player: CGRect
+        var notifications: [CGRect]
+        var testDescription: String { name }
+    }
+
+    static let notificationCases: [NotificationCase] = [
+        NotificationCase(
+            name: "stack below",
+            player: CGRect(x: 42, y: 900, width: 1122, height: 594),
+            notifications: Canvas.notificationStack(from: 900 + 594 + 24, count: 4)
+        ),
+        NotificationCase(
+            name: "stack above",
+            player: CGRect(x: 42, y: 1900, width: 1122, height: 594),
+            notifications: Canvas.notificationStack(from: 1900 - 24 - 3 * 216 - 2 * 24, count: 3)
+        ),
+        NotificationCase(
+            name: "above and below",
+            player: CGRect(x: 42, y: 1200, width: 1122, height: 594),
+            notifications: Canvas.notificationStack(from: 1200 - 24 - 2 * 216 - 24, count: 2)
+                + Canvas.notificationStack(from: 1200 + 594 + 24, count: 2)
+        ),
+        NotificationCase(
+            name: "tight gap",
+            player: CGRect(x: 42, y: 1200, width: 1122, height: 594),
+            notifications: Canvas.notificationStack(from: 1200 - 12 - 2 * 216 - 12, count: 2, gap: 12)
+                + Canvas.notificationStack(from: 1200 + 594 + 12, count: 2, gap: 12)
+        ),
+        NotificationCase(
+            name: "compact player with stack",
+            player: CGRect(x: 42, y: 1300, width: 1122, height: 435),
+            notifications: Canvas.notificationStack(from: 1300 + 435 + 24, count: 3)
+        ),
+        NotificationCase(
+            name: "narrower notifications",
+            player: CGRect(x: 42, y: 1200, width: 1122, height: 594),
+            notifications: Canvas.notificationStack(from: 1200 + 594 + 24, count: 3, margin: 54)
+        ),
+    ]
+
+    @Test(arguments: notificationCases)
+    func playerIsFoundAmongNotifications(_ c: NotificationCase) throws {
+        let image = Canvas.lockScreen(card: c.player, notifications: c.notifications)
+        let layout = try #require(Detector.detect(image), "\(c.name): nothing found")
+        #expect(layout.kind == .lockScreenPlayer)
+        #expect(Self.close(layout.card.rect, c.player, tolerance: 1), "\(c.name): got \(layout.card.rect)")
     }
 
     @Test func compactPlayerHasNoMiniCover() throws {
