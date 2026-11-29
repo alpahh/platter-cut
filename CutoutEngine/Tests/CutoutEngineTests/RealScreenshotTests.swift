@@ -12,6 +12,12 @@ enum LocalFixtures {
 
     static var available: Bool { directory != nil }
 
+    static func withRim(_ kind: CardKind) -> GlassStyle.Options {
+        var o = GlassStyle.Options.recommended(for: kind)
+        o.rimOpacity = 0.38
+        return o
+    }
+
     static func has(_ name: String) -> Bool {
         guard let dir = directory else { return false }
         return FileManager.default.fileExists(atPath: dir.appending(path: name).path)
@@ -75,7 +81,7 @@ struct RealScreenshotTests {
 
     @Test func playerGlassMatchesTheHandMadeOne() throws {
         let shot = try LocalFixtures.image("IMG_8437.png")
-        let glass = try GlassStyle.render(source: shot, layout: try #require(Detector.detect(shot)))
+        let glass = try GlassStyle.render(source: shot, layout: try #require(Detector.detect(shot)), options: LocalFixtures.withRim(.lockScreenPlayer))
         let result = LocalFixtures.compare(glass, try LocalFixtures.image("IMG_8570.png"), dx: 0, dy: 1)
         #expect(result.mae < 2, "alpha MAE \(result.mae)")
         #expect(result.glyphMAE < 8, "text alpha MAE \(result.glyphMAE)")
@@ -83,7 +89,7 @@ struct RealScreenshotTests {
 
     @Test func shareGlassMatchesTheHandMadeOne() throws {
         let shot = try LocalFixtures.image("share-story.jpeg")
-        let glass = try GlassStyle.render(source: shot, layout: try #require(Detector.detect(shot)))
+        let glass = try GlassStyle.render(source: shot, layout: try #require(Detector.detect(shot)), options: LocalFixtures.withRim(.shareCard))
         let result = LocalFixtures.compare(glass, try LocalFixtures.image("IMG_8443.png"), dx: 1, dy: 0)
         #expect(result.mae < 2, "alpha MAE \(result.mae)")
         #expect(result.glyphMAE < 18, "text alpha MAE \(result.glyphMAE)")

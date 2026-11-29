@@ -7,7 +7,7 @@ public enum GlassStyle {
         public var tintGreen: Float = 17 / 255
         public var tintBlue: Float = 26 / 255
         public var tintOpacity: Float = 117 / 255
-        public var rimOpacity: Float = 0.38
+        public var rimOpacity: Float = 0
         public var rimWidth: CGFloat?
         public var glyphGain: Float = 1
         public var glyphFloor: Float = 0.06

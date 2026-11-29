@@ -76,8 +76,19 @@ struct GlassStyleTests {
         #expect(colorDistance(p.rgb, source.rgb(Int(Self.art.midX), Int(Self.art.midY))) <= 1)
     }
 
-    @Test func cornersAreTransparentAndRimIsBrighter() throws {
+    @Test func noRimByDefault() throws {
         let glass = try GlassStyle.render(source: Self.source(), layout: Self.playerLayout(), options: Self.exact())
+        #expect(glass.alpha(0, 0) == 0)
+        for y in 0..<4 {
+            #expect(abs(Int(glass.alpha(300, y)) - 117) <= 2, "row \(y): \(glass.alpha(300, y))")
+            #expect(colorDistance(glass.rgb(300, y), (15, 17, 26)) <= 3)
+        }
+    }
+
+    @Test func rimCanBeTurnedOn() throws {
+        var o = Self.exact()
+        o.rimOpacity = 0.38
+        let glass = try GlassStyle.render(source: Self.source(), layout: Self.playerLayout(), options: o)
         #expect(glass.alpha(0, 0) == 0)
         #expect(glass.alpha(300, 0) > 140)
         #expect(glass.alpha(300, 1) > 117)
