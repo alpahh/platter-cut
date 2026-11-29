@@ -42,6 +42,7 @@ public enum Defringe {
                     continue
                 }
 
+                guard src[p + 3] >= 250 else { continue }
                 let am = Float(mv) / 255
                 let c = (Float(src[p]), Float(src[p + 1]), Float(src[p + 2]))
                 var f = c
@@ -78,7 +79,9 @@ public enum Defringe {
         let x0 = max(0, x - r), x1 = min(w - 1, x + r)
         for yy in y0...y1 {
             for xx in x0...x1 {
-                let v = mask[yy * w + xx]
+                let j = yy * w + xx
+                guard pixels[j * 4 + 3] >= 250 else { continue }
+                let v = mask[j]
                 let d2 = (xx - x) * (xx - x) + (yy - y) * (yy - y)
                 if v == 255 { minIn = min(minIn, d2) } else if v == 0 { minOut = min(minOut, d2) }
             }
@@ -87,9 +90,10 @@ public enum Defringe {
         for yy in y0...y1 {
             for xx in x0...x1 {
                 let j = yy * w + xx
+                let p = j * 4
+                guard pixels[p + 3] >= 250 else { continue }
                 let v = mask[j]
                 let d2 = (xx - x) * (xx - x) + (yy - y) * (yy - y)
-                let p = j * 4
                 if v == 255, d2 <= minIn + 1 {
                     sIn.0 += Int(pixels[p]); sIn.1 += Int(pixels[p + 1]); sIn.2 += Int(pixels[p + 2]); sIn.3 += 1
                 } else if v == 0, d2 <= minOut + max(1, outsideSpread) {

@@ -103,6 +103,22 @@ struct CutoutTests {
         }
     }
 
+    @Test func transparentSourceGetsNoHalo() throws {
+        let g = CardGeometry(rect: CGRect(x: 50, y: 50, width: 200, height: 200), cornerRadius: 30, cornerStyle: .circular)
+        var shot = Synthetic.screenshot(width: 300, height: 300, wallpaper: .flat((128, 128, 128)), card: g)
+        let mask = MaskRenderer.render(g, width: 300, height: 300)
+        for i in 0..<(300 * 300) where mask.values[i] == 0 {
+            shot.pixels[i * 4] = 0; shot.pixels[i * 4 + 1] = 0; shot.pixels[i * 4 + 2] = 0; shot.pixels[i * 4 + 3] = 0
+        }
+        let cut = try Cutout.make(from: shot, geometry: g)
+        for y in 0..<cut.height {
+            for x in 0..<cut.width where cut.alpha(x, y) > 0 && cut.alpha(x, y) < 255 {
+                let c = cut.rgb(x, y)
+                #expect(Int(c.r) <= 245, "halo at \(x),\(y): \(c)")
+            }
+        }
+    }
+
     @Test func cardPartlyOffScreenIsClipped() throws {
         let g = CardGeometry(rect: CGRect(x: -30, y: 200, width: 200, height: 120), cornerRadius: 30)
         let shot = Synthetic.screenshot(wallpaper: .flat((10, 10, 10)), card: g)
