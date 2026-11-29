@@ -17,3 +17,72 @@ swift run cutout screenshot.png
 ```
 
 i tested with apple music on ios 27. dont expect it to work on your stuff lol
+
+## examples
+
+left is the screenshot i dropped in, then what comes out. the results are actually transparent, i just put them on white here so u can see them
+
+### normal player
+
+<table>
+<tr><th>screenshot</th><th>exact</th><th>glass</th></tr>
+<tr>
+<td><img src="docs/examples/1-full-player-screenshot.jpg" width="200"></td>
+<td><img src="docs/examples/1-full-player-exact.png" width="300"></td>
+<td><img src="docs/examples/1-full-player-glass.png" width="300"></td>
+</tr>
+</table>
+
+### with a notification under it
+
+notifications dont bother it, it only takes the player
+
+<table>
+<tr><th>screenshot</th><th>exact</th><th>glass</th></tr>
+<tr>
+<td><img src="docs/examples/2-full-player-notification-screenshot.jpg" width="200"></td>
+<td><img src="docs/examples/2-full-player-notification-exact.png" width="300"></td>
+<td><img src="docs/examples/2-full-player-notification-glass.png" width="300"></td>
+</tr>
+</table>
+
+### big cover
+
+when u tap the cover it gets big and the player has no little picture anymore. thats fine, u just get the player without it
+
+<table>
+<tr><th>screenshot</th><th>exact</th><th>glass</th></tr>
+<tr>
+<td><img src="docs/examples/3-big-cover-screenshot.jpg" width="200"></td>
+<td><img src="docs/examples/3-big-cover-exact.png" width="300"></td>
+<td><img src="docs/examples/3-big-cover-glass.png" width="300"></td>
+</tr>
+</table>
+
+### ⚠️ dont do this: player on top of the cover
+
+<table>
+<tr><th>screenshot</th><th>exact</th><th>glass</th></tr>
+<tr>
+<td><img src="docs/examples/4-big-cover-overlap-screenshot.jpg" width="200"></td>
+<td><img src="docs/examples/4-big-cover-overlap-exact.png" width="300"></td>
+<td><img src="docs/examples/4-big-cover-overlap-glass.png" width="300"></td>
+</tr>
+</table>
+
+see how the player goes into the cover here? it should **not** look like that. the player is see through, so the cover shines through it and around the top edge and that messes with the transparency (u get the cover colors + a dark line at the top in the exact one). glass hides most of it but its still not clean
+
+happens when a notification pushes the player up. clear the notification or take the screenshot again so theres a gap between the cover and the player, like in the big cover one above
+
+### tiny screenshot
+
+works on small ones too (like when u send it thru a messenger) but it looks blurry ofc. use the full size screenshot if u can
+
+<table>
+<tr><th>screenshot</th><th>exact</th><th>glass</th></tr>
+<tr>
+<td><img src="docs/examples/5-small-screenshot-screenshot.jpg" width="200"></td>
+<td><img src="docs/examples/5-small-screenshot-exact.png" width="300"></td>
+<td><img src="docs/examples/5-small-screenshot-glass.png" width="300"></td>
+</tr>
+</table>
