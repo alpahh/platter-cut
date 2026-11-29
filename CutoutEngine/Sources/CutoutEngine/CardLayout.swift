@@ -23,12 +23,17 @@ public struct CardLayout: Codable, Sendable, Equatable, Hashable {
         self.artwork = artwork
     }
 
+    static let knownScreens: [Int: CGFloat] = [
+        750: 2, 828: 2, 1080: 3, 1125: 3, 1170: 3, 1179: 3, 1206: 3,
+        1242: 3, 1260: 3, 1284: 3, 1290: 3, 1320: 3,
+    ]
+
     public static func pixelsPerPoint(forImageWidth width: Int) -> CGFloat {
-        width >= 1000 ? 3 : 2
+        knownScreens[width] ?? CGFloat(width) / 402
     }
 
     public static func playerHasMiniCover(cardHeight: CGFloat, imageWidth: Int) -> Bool {
-        cardHeight >= 170 * pixelsPerPoint(forImageWidth: imageWidth)
+        cardHeight >= 155 * pixelsPerPoint(forImageWidth: imageWidth)
     }
 
     public static func preset(kind: CardKind, card rect: CGRect, imageWidth: Int, miniCover: Bool? = nil) -> CardLayout {
