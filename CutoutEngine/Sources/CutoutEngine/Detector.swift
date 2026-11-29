@@ -84,7 +84,22 @@ public enum Detector {
         let left = ((xl - 10)...(xl + 10)).max { columnStrength($0) < columnStrength($1) } ?? xl
         let right = ((xr - 10)...(xr + 10)).max { columnStrength($0) < columnStrength($1) } ?? xr
         guard right - left > w / 2 else { return nil }
-        return CGRect(x: left, y: best.top, width: right - left, height: best.height)
+        let rowStrength: (Int) -> Float = { $0 > 0 && $0 < h ? horizontal[$0] : 0 }
+        let top = outermost(best.top, step: -1, rowStrength)
+        let bottom = outermost(best.top + best.height, step: 1, rowStrength)
+        let leftEdge = outermost(left, step: -1, columnStrength)
+        let rightEdge = outermost(right, step: 1, columnStrength)
+        return CGRect(x: leftEdge, y: top, width: rightEdge - leftEdge, height: bottom - top)
+    }
+
+    static func outermost(_ boundary: Int, step: Int, _ strength: (Int) -> Float) -> Int {
+        let reference = strength(boundary)
+        var result = boundary
+        for d in 1...4 {
+            let candidate = boundary + d * step
+            if strength(candidate) >= reference * 0.4 { result = candidate }
+        }
+        return result
     }
 
     static func findShareCard(in image: RGBAImage) -> CGRect? {
