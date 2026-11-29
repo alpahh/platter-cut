@@ -14,6 +14,12 @@ struct InspectorView: View {
                     Text("Share card").tag(CardKind.shareCard)
                 }
                 .pickerStyle(.segmented)
+                if model.kind == .lockScreenPlayer {
+                    Toggle("Mini cover", isOn: Binding(
+                        get: { model.layout?.artwork != nil },
+                        set: { model.miniCover = $0 }
+                    ))
+                }
                 HStack {
                     Button("Find It Again") { Task { await model.detect(kind: model.kind) } }
                     if model.detecting { ProgressView().controlSize(.small) }

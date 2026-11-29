@@ -29,12 +29,13 @@ final class AppModel {
     var style = OutputStyle.glass
     var tintOpacity: Double = 117.0 / 255
     var kind = CardKind.lockScreenPlayer
+    var miniCover: Bool?
     var detecting = false
     var detectionNote: String?
 
     var layout: CardLayout? {
         guard let geometry, let source else { return nil }
-        var l = CardLayout.preset(kind: kind, card: geometry.rect, imageWidth: source.width)
+        var l = CardLayout.preset(kind: kind, card: geometry.rect, imageWidth: source.width, miniCover: miniCover)
         l.card = geometry
         return l
     }
@@ -51,6 +52,7 @@ final class AppModel {
         detecting = false
         if let found {
             kind = found.kind
+            miniCover = nil
             geometry = found.card
             selectedEdges = []
             detectionNote = nil
@@ -228,6 +230,7 @@ final class AppModel {
         geometry = Self.startingGeometry(for: CGSize(width: image.width, height: image.height))
         selectedEdges = []
         detectionNote = nil
+        miniCover = nil
         Task { await detect(kind: nil) }
     }
 
