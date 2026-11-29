@@ -73,6 +73,18 @@ when u tap the cover it gets big and the player has no little picture anymore. t
 </tr>
 </table>
 
+### player pushed into the cover
+
+if a notification pushes the player up into the artwork, doesnt matter, it still comes out transparent. the glass covers up whatever is behind the player (only the exact cutout from advanced mode shows a bit of the cover through it)
+
+<table>
+<tr><th>screenshot</th><th>glass</th></tr>
+<tr>
+<td><img src="docs/examples/4-big-cover-overlap-screenshot.jpg" width="200"></td>
+<td><img src="docs/examples/4-big-cover-overlap-glass.png" width="420"></td>
+</tr>
+</table>
+
 ### tiny screenshot
 
 works on small ones too (like when u send it thru a messenger) but it looks blurry ofc. use the full size screenshot if u can
