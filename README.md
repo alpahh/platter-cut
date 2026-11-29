@@ -16,4 +16,4 @@ theres also a little cli in `CutoutEngine/` if u like terminals:
 swift run cutout screenshot.png
 ```
 
-only tested with apple music on ios 27. spotify etc probably not. dont expect it to work on your stuff lol
+i tested with apple music on ios 27. dont expect it to work on your stuff lol
