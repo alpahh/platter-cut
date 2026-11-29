@@ -5,3 +5,7 @@ DerivedData/
 xcuserdata/
 *.xcuserstate
 Plan macOS app for transparent music-player cutouts.md
+/*.png
+/*.jpeg
+/*.jpg
+CutoutEngine/Tests/CutoutEngineTests/Fixtures/local/
