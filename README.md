@@ -2,9 +2,9 @@
 
 this is just a private project to remove backgrounds. mostly from music player screenshots (lock screen player and the apple music share card thing) so i can paste them in stories without the wallpaper behind it
 
-drop a screenshot in, it finds the card by itself and gives u 2 pngs:
-- **exact** - the card cut out like it is
-- **glass** - see through dark version with white text, cover stays solid
+drop a screenshot in, it finds the card by itself and gives u a see through **glass** png: dark tint, white text, cover stays solid
+
+(theres also an exact cutout with the real background, turn on **Advanced mode** in Settings (⌘,) if u want it)
 
 if it finds the wrong thing u can just drag the frame urself
 
@@ -37,54 +37,26 @@ i tested with apple music on ios 27. dont expect it to work on your stuff lol
 
 ## examples
 
-left is the screenshot i dropped in, then what comes out. the results are actually transparent, i just put them on white here so u can see them
+what comes out. its actually transparent, i just put it on white here so u can see it
 
 ### normal player
 
-<table>
-<tr><th>screenshot</th><th>exact</th><th>glass</th></tr>
-<tr>
-<td><img src="docs/examples/1-full-player-screenshot.jpg" width="200"></td>
-<td><img src="docs/examples/1-full-player-exact.png" width="300"></td>
-<td><img src="docs/examples/1-full-player-glass.png" width="300"></td>
-</tr>
-</table>
+<img src="docs/examples/1-full-player-glass.png" width="420">
 
 ### with a notification under it
 
 notifications dont bother it, it only takes the player
 
-<table>
-<tr><th>screenshot</th><th>exact</th><th>glass</th></tr>
-<tr>
-<td><img src="docs/examples/2-full-player-notification-screenshot.jpg" width="200"></td>
-<td><img src="docs/examples/2-full-player-notification-exact.png" width="300"></td>
-<td><img src="docs/examples/2-full-player-notification-glass.png" width="300"></td>
-</tr>
-</table>
+<img src="docs/examples/2-full-player-notification-glass.png" width="420">
 
 ### big cover
 
 when u tap the cover it gets big and the player has no little picture anymore. thats fine, u just get the player without it
 
-<table>
-<tr><th>screenshot</th><th>exact</th><th>glass</th></tr>
-<tr>
-<td><img src="docs/examples/3-big-cover-screenshot.jpg" width="200"></td>
-<td><img src="docs/examples/3-big-cover-exact.png" width="300"></td>
-<td><img src="docs/examples/3-big-cover-glass.png" width="300"></td>
-</tr>
-</table>
+<img src="docs/examples/3-big-cover-glass.png" width="420">
 
 ### tiny screenshot
 
 works on small ones too (like when u send it thru a messenger) but it looks blurry ofc. use the full size screenshot if u can
 
-<table>
-<tr><th>screenshot</th><th>exact</th><th>glass</th></tr>
-<tr>
-<td><img src="docs/examples/5-small-screenshot-screenshot.jpg" width="200"></td>
-<td><img src="docs/examples/5-small-screenshot-exact.png" width="300"></td>
-<td><img src="docs/examples/5-small-screenshot-glass.png" width="300"></td>
-</tr>
-</table>
+<img src="docs/examples/5-small-screenshot-glass.png" width="420">
