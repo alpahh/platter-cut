@@ -10,6 +10,7 @@ final class AppModel {
     var sourceName = "screenshot"
     var geometry: CardGeometry?
     var errorMessage: String?
+    var selectedEdges: Set<FrameEdge> = []
 
     var imageSize: CGSize {
         guard let source else { return .zero }
@@ -43,6 +44,51 @@ final class AppModel {
         source = image
         sourceName = name
         geometry = Self.startingGeometry(for: CGSize(width: image.width, height: image.height))
+        selectedEdges = []
+    }
+
+    func beginDrag(at point: CGPoint, tolerance: CGFloat) -> FrameDrag {
+        guard let geometry else { return .create }
+        let drag = FrameEditing.hitTest(point, rect: geometry.rect, tolerance: tolerance)
+        switch drag {
+        case .resize(let edges, _): selectedEdges = edges
+        case .move, .create: selectedEdges = []
+        }
+        return drag
+    }
+
+    func applyDrag(_ drag: FrameDrag, from start: CGPoint, to now: CGPoint) {
+        let size = imageSize
+        let d = CGSize(width: (now.x - start.x).rounded(), height: (now.y - start.y).rounded())
+        switch drag {
+        case .create:
+            let a = CGPoint(x: start.x.rounded(), y: start.y.rounded())
+            let b = CGPoint(x: now.x.rounded(), y: now.y.rounded())
+            let r = FrameEditing.clippedEdges(
+                CGRect(x: min(a.x, b.x), y: min(a.y, b.y), width: abs(b.x - a.x), height: abs(b.y - a.y)),
+                size: size
+            )
+            guard r.width >= 4, r.height >= 4 else { return }
+            var g = geometry ?? Self.startingGeometry(for: size)
+            g.rect = r
+            geometry = g
+        case .move(let original):
+            geometry?.rect = FrameEditing.keepingInside(original.offsetBy(dx: d.width, dy: d.height), size: size)
+        case .resize(let edges, let original):
+            let r = FrameEditing.clippedEdges(FrameEditing.moving(edges, of: original, by: d), size: size)
+            guard r.width >= 1, r.height >= 1 else { return }
+            geometry?.rect = r
+        }
+    }
+
+    func nudge(by d: CGSize) {
+        guard let rect = geometry?.rect else { return }
+        if selectedEdges.isEmpty {
+            geometry?.rect = FrameEditing.keepingInside(rect.offsetBy(dx: d.width, dy: d.height), size: imageSize)
+        } else {
+            let r = FrameEditing.clippedEdges(FrameEditing.moving(selectedEdges, of: rect, by: d), size: imageSize)
+            if r.width >= 1, r.height >= 1 { geometry?.rect = r }
+        }
     }
 
     static func startingGeometry(for size: CGSize) -> CardGeometry {

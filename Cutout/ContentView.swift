@@ -6,11 +6,8 @@ struct ContentView: View {
 
     var body: some View {
         Group {
-            if let source = model.source {
-                Image(decorative: source, scale: 1)
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .padding(20)
+            if model.source != nil {
+                EditorView(model: model)
             } else {
                 DropZone(targeted: dropTargeted) { model.openPanel() }
             }
