@@ -3,8 +3,9 @@ import CoreGraphics
 public enum Defringe {
     public struct Options: Sendable, Equatable {
         public var searchRadius: Int = 3
-        public var lowAlpha: Float = 0.15
-        public var highAlpha: Float = 0.6
+        public var outsideSpread: Int = 5
+        public var lowAlpha: Float = 0.25
+        public var highAlpha: Float = 0.9
         public var bleedTransparentPixels: Bool = true
 
         public init() {}
@@ -30,7 +31,7 @@ public enum Defringe {
                 if mv == 255 || !defringe {
                     continue
                 }
-                let n = neighbours(x: x, y: y, w: w, h: h, radius: r, mask: m, pixels: src)
+                let n = neighbours(x: x, y: y, w: w, h: h, radius: r, outsideSpread: options.outsideSpread, mask: m, pixels: src)
 
                 if mv == 0 {
                     if options.bleedTransparentPixels, let fin = n.inside {
@@ -71,7 +72,7 @@ public enum Defringe {
 
     private typealias RGB8 = (UInt8, UInt8, UInt8)
 
-    private static func neighbours(x: Int, y: Int, w: Int, h: Int, radius r: Int, mask: [UInt8], pixels: [UInt8]) -> (inside: RGB8?, outside: RGB8?) {
+    private static func neighbours(x: Int, y: Int, w: Int, h: Int, radius r: Int, outsideSpread: Int, mask: [UInt8], pixels: [UInt8]) -> (inside: RGB8?, outside: RGB8?) {
         var minIn = Int.max, minOut = Int.max
         let y0 = max(0, y - r), y1 = min(h - 1, y + r)
         let x0 = max(0, x - r), x1 = min(w - 1, x + r)
@@ -91,7 +92,7 @@ public enum Defringe {
                 let p = j * 4
                 if v == 255, d2 <= minIn + 1 {
                     sIn.0 += Int(pixels[p]); sIn.1 += Int(pixels[p + 1]); sIn.2 += Int(pixels[p + 2]); sIn.3 += 1
-                } else if v == 0, d2 <= minOut + 1 {
+                } else if v == 0, d2 <= minOut + max(1, outsideSpread) {
                     sOut.0 += Int(pixels[p]); sOut.1 += Int(pixels[p + 1]); sOut.2 += Int(pixels[p + 2]); sOut.3 += 1
                 }
             }
