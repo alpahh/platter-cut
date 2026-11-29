@@ -8,6 +8,10 @@ struct InspectorView: View {
 
     var body: some View {
         Form {
+            Section("Result") {
+                PreviewView(model: model)
+            }
+
             Section("Frame") {
                 Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 8) {
                     GridRow {
@@ -45,6 +49,11 @@ struct InspectorView: View {
         }
         .formStyle(.grouped)
         .disabled(model.geometry == nil)
+        .task(id: model.previewKey) {
+            try? await Task.sleep(for: .milliseconds(50))
+            guard !Task.isCancelled else { return }
+            await model.refreshCutout()
+        }
     }
 
     private func field(_ label: String, _ value: Binding<Double>) -> some View {

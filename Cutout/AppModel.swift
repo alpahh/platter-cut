@@ -11,6 +11,42 @@ final class AppModel {
     var geometry: CardGeometry?
     var errorMessage: String?
     var selectedEdges: Set<FrameEdge> = []
+    var sourceVersion = 0
+    var defringe = true
+    var cutout: CGImage?
+    var previewBackground = PreviewBackground.checkerboard
+    var previewPhoto: CGImage?
+
+    struct PreviewKey: Hashable {
+        var version: Int
+        var geometry: CardGeometry?
+        var defringe: Bool
+    }
+
+    var previewKey: PreviewKey {
+        PreviewKey(version: sourceVersion, geometry: geometry, defringe: defringe)
+    }
+
+    func refreshCutout() async {
+        guard let pixels = sourcePixels, let g = geometry else {
+            cutout = nil
+            return
+        }
+        let options = Cutout.Options(defringe: defringe)
+        let result = await Task.detached(priority: .userInitiated) {
+            try? Cutout.make(from: pixels, geometry: g, options: options).makeCGImage()
+        }.value
+        if !Task.isCancelled { cutout = result }
+    }
+
+    func choosePreviewPhoto() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.image]
+        if panel.runModal() == .OK, let url = panel.url, let image = try? ImageLoader.load(contentsOf: url) {
+            previewPhoto = image
+            previewBackground = .photo
+        }
+    }
 
     var imageSize: CGSize {
         guard let source else { return .zero }
@@ -42,6 +78,8 @@ final class AppModel {
             return
         }
         source = image
+        sourceVersion += 1
+        cutout = nil
         sourceName = name
         geometry = Self.startingGeometry(for: CGSize(width: image.width, height: image.height))
         selectedEdges = []
