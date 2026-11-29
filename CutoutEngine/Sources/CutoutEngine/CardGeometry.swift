@@ -30,7 +30,9 @@ public struct CardGeometry: Codable, Sendable, Equatable, Hashable {
 
     public func pixelBounds(inImageOfWidth width: Int, height: Int) -> CGRect? {
         let r = rect.standardized
-        guard r.width > 0, r.height > 0 else { return nil }
+        guard [r.minX, r.minY, r.width, r.height, cornerRadius].allSatisfy(\.isFinite),
+              r.width > 0, r.height > 0
+        else { return nil }
         let integral = CGRect(
             x: floor(r.minX), y: floor(r.minY),
             width: ceil(r.maxX) - floor(r.minX), height: ceil(r.maxY) - floor(r.minY)

@@ -28,6 +28,20 @@ struct CardGeometryTests {
             .pixelBounds(inImageOfWidth: 200, height: 200) == nil)
     }
 
+    @Test(arguments: [
+        CGRect(x: CGFloat.nan, y: 0, width: 10, height: 10),
+        CGRect(x: 0, y: 0, width: CGFloat.infinity, height: 10),
+        CGRect(x: -CGFloat.infinity, y: -CGFloat.infinity, width: CGFloat.infinity, height: CGFloat.infinity),
+    ])
+    func nonFiniteFramesAreRejected(rect: CGRect) {
+        #expect(CardGeometry(rect: rect, cornerRadius: 4).pixelBounds(inImageOfWidth: 200, height: 200) == nil)
+    }
+
+    @Test func nonFiniteRadiusIsRejected() {
+        #expect(CardGeometry(rect: CGRect(x: 0, y: 0, width: 10, height: 10), cornerRadius: CGFloat.nan)
+            .pixelBounds(inImageOfWidth: 200, height: 200) == nil)
+    }
+
     @Test func codableRoundTrip() throws {
         let g = CardGeometry(rect: CGRect(x: 1.5, y: 2, width: 300, height: 120), cornerRadius: 33.5, cornerStyle: .circular)
         let data = try JSONEncoder().encode(g)
