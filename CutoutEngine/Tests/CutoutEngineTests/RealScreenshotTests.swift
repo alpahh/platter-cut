@@ -12,6 +12,11 @@ enum LocalFixtures {
 
     static var available: Bool { directory != nil }
 
+    static func has(_ name: String) -> Bool {
+        guard let dir = directory else { return false }
+        return FileManager.default.fileExists(atPath: dir.appending(path: name).path)
+    }
+
     static func image(_ name: String) throws -> RGBAImage {
         let dir = try #require(directory)
         return try RGBAImage(cgImage: ImageLoader.load(contentsOf: dir.appending(path: name)))
@@ -41,6 +46,17 @@ struct RealScreenshotTests {
         let layout = try #require(Detector.detect(LocalFixtures.image("IMG_8437.png")))
         #expect(layout.kind == .lockScreenPlayer)
         #expect(DetectionTests.close(layout.card.rect, CGRect(x: 42, y: 1645, width: 1122, height: 594), tolerance: 1))
+    }
+
+    @Test(.enabled(if: LocalFixtures.has("IMG_8574.png")))
+    func detectsTheCompactPlayerUnderABigCover() throws {
+        let shot = try LocalFixtures.image("IMG_8574.png")
+        let layout = try #require(Detector.detect(shot))
+        #expect(layout.kind == .lockScreenPlayer)
+        #expect(DetectionTests.close(layout.card.rect, CGRect(x: 42, y: 1803, width: 1122, height: 435), tolerance: 1))
+        #expect(layout.artwork == nil)
+        let glass = try GlassStyle.render(source: shot, layout: layout)
+        #expect(abs(Int(glass.alpha(127, 127)) - 117) <= 6, "empty mini-cover spot should be plain glass")
     }
 
     @Test func detectsTheShareCard() throws {

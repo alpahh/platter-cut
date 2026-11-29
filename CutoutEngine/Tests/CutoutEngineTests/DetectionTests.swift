@@ -81,6 +81,22 @@ struct DetectionTests {
         #expect(layout.card.cornerRadius == 72)
     }
 
+    @Test func compactPlayerHasNoMiniCover() throws {
+        let expected = CGRect(x: 42, y: 1803, width: 1122, height: 435)
+        let layout = try #require(Detector.detect(Canvas.lockScreen(card: expected)))
+        #expect(layout.kind == .lockScreenPlayer)
+        #expect(Self.close(layout.card.rect, expected, tolerance: 1), "\(layout.card.rect)")
+        #expect(layout.artwork == nil)
+    }
+
+    @Test func miniCoverCanBeForced() {
+        let compact = CGRect(x: 42, y: 0, width: 1122, height: 435)
+        #expect(CardLayout.preset(kind: .lockScreenPlayer, card: compact, imageWidth: 1206).artwork == nil)
+        #expect(CardLayout.preset(kind: .lockScreenPlayer, card: compact, imageWidth: 1206, miniCover: true).artwork != nil)
+        let full = CGRect(x: 42, y: 0, width: 1122, height: 594)
+        #expect(CardLayout.preset(kind: .lockScreenPlayer, card: full, imageWidth: 1206, miniCover: false).artwork == nil)
+    }
+
     @Test func findsShareCard() throws {
         let expected = CGRect(x: 199, y: 521, width: 808, height: 1101)
         let layout = try #require(Detector.detect(Canvas.shareStory(card: expected)))
