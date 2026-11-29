@@ -29,8 +29,12 @@ struct PreviewView: View {
                         .padding(14)
                         .draggable(item)
                         .help("drag me out")
-                } else {
+                } else if model.source != nil {
                     ProgressView().controlSize(.small)
+                } else {
+                    Text("nothing yet")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
             }
             .frame(height: 170)

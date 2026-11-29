@@ -189,6 +189,17 @@ final class AppModel {
         )
     }
 
+    private var openedLaunchArgument = false
+
+    func openLaunchArgument() {
+        guard !openedLaunchArgument else { return }
+        openedLaunchArgument = true
+        let files = CommandLine.arguments.dropFirst().filter { FileManager.default.fileExists(atPath: $0) }
+        if let path = files.first {
+            load(url: URL(filePath: path))
+        }
+    }
+
     func pasteScreenshot() {
         guard let pasted = Pasteboard.readImage() else {
             errorMessage = "nothing image-shaped on the clipboard"

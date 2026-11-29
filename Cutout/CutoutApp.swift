@@ -8,6 +8,7 @@ struct CutoutApp: App {
         Window("Cutout", id: "main") {
             ContentView(model: model)
                 .frame(minWidth: 900, minHeight: 600)
+                .onAppear { model.openLaunchArgument() }
         }
         .windowToolbarStyle(.unified)
         .commands {
