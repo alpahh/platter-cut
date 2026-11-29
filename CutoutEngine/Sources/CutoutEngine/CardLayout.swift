@@ -27,12 +27,19 @@ public struct CardLayout: Codable, Sendable, Equatable, Hashable {
         width >= 1000 ? 3 : 2
     }
 
-    public static func preset(kind: CardKind, card rect: CGRect, imageWidth: Int) -> CardLayout {
+    public static func playerHasMiniCover(cardHeight: CGFloat, imageWidth: Int) -> Bool {
+        cardHeight >= 170 * pixelsPerPoint(forImageWidth: imageWidth)
+    }
+
+    public static func preset(kind: CardKind, card rect: CGRect, imageWidth: Int, miniCover: Bool? = nil) -> CardLayout {
         let r = rect.standardized
         switch kind {
         case .lockScreenPlayer:
             let s = pixelsPerPoint(forImageWidth: imageWidth)
             let card = CardGeometry(rect: r, cornerRadius: 24 * s, cornerStyle: .continuous)
+            guard miniCover ?? playerHasMiniCover(cardHeight: r.height, imageWidth: imageWidth) else {
+                return CardLayout(kind: kind, card: card, artwork: nil)
+            }
             let art = CardGeometry(
                 rect: CGRect(x: r.minX + 14 * s, y: r.minY + 14 * s, width: 57 * s, height: 57 * s),
                 cornerRadius: 22 / 3 * s,
@@ -53,7 +60,7 @@ public struct CardLayout: Codable, Sendable, Equatable, Hashable {
     }
 
     public func withCard(_ geometry: CardGeometry, imageWidth: Int) -> CardLayout {
-        var layout = CardLayout.preset(kind: kind, card: geometry.rect, imageWidth: imageWidth)
+        var layout = CardLayout.preset(kind: kind, card: geometry.rect, imageWidth: imageWidth, miniCover: artwork != nil)
         layout.card = geometry
         return layout
     }

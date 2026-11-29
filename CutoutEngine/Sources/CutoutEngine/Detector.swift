@@ -30,7 +30,7 @@ public enum Detector {
         let margin = Int((14 * s).rounded())
         let radius = Int((24 * s).rounded())
         let nominal = 596.0 / 3 * Double(s)
-        let minH = Int(nominal * 0.75), maxH = Int(nominal * 1.25)
+        let minH = Int(nominal * 0.6), maxH = Int(nominal * 1.25)
         guard w > 2 * (margin + radius) + 20, h > maxH + 4 * radius else { return nil }
         let lum = luminance(image)
 
