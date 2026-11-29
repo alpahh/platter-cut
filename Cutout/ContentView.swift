@@ -3,6 +3,7 @@ import SwiftUI
 struct ContentView: View {
     @Bindable var model: AppModel
     @State private var dropTargeted = false
+    @State private var showInspector = true
 
     var body: some View {
         Group {
@@ -13,6 +14,19 @@ struct ContentView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .inspector(isPresented: $showInspector) {
+            InspectorView(model: model)
+                .inspectorColumnWidth(min: 260, ideal: 300, max: 400)
+        }
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button {
+                    showInspector.toggle()
+                } label: {
+                    Label("Inspector", systemImage: "sidebar.right")
+                }
+            }
+        }
         .onDrop(of: [.fileURL, .image], isTargeted: $dropTargeted) { model.handleDrop($0) }
         .alert("hmm", isPresented: Binding(
             get: { model.errorMessage != nil },

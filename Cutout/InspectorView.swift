@@ -1,0 +1,89 @@
+import CutoutEngine
+import SwiftUI
+
+struct InspectorView: View {
+    @Bindable var model: AppModel
+
+    private let numberFormat = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0...2))
+
+    var body: some View {
+        Form {
+            Section("Frame") {
+                Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 8) {
+                    GridRow {
+                        field("X", rect({ $0.minX }, { $0.origin.x = $1 }))
+                        field("Y", rect({ $0.minY }, { $0.origin.y = $1 }))
+                    }
+                    GridRow {
+                        field("W", rect({ $0.width }, { $0.size.width = max(1, $1) }))
+                        field("H", rect({ $0.height }, { $0.size.height = max(1, $1) }))
+                    }
+                }
+            }
+
+            Section("Corners") {
+                LabeledContent("Radius") {
+                    HStack {
+                        Slider(value: radius, in: 0...max(1, Double(model.geometry?.maximumCornerRadius ?? 1)))
+                        TextField("", value: radius, format: numberFormat)
+                            .frame(width: 64)
+                            .multilineTextAlignment(.trailing)
+                    }
+                }
+                Picker("Style", selection: cornerStyle) {
+                    Text("Continuous").tag(CornerStyle.continuous)
+                    Text("Circular").tag(CornerStyle.circular)
+                }
+                .pickerStyle(.segmented)
+            }
+
+            Section {
+                Text("arrows move the frame. click an edge or corner handle first to nudge only that bit. shift = 10px, option = ¼px, esc = back to whole frame")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .formStyle(.grouped)
+        .disabled(model.geometry == nil)
+    }
+
+    private func field(_ label: String, _ value: Binding<Double>) -> some View {
+        HStack(spacing: 6) {
+            Text(label)
+                .foregroundStyle(.secondary)
+                .frame(width: 14, alignment: .leading)
+            TextField(label, value: value, format: numberFormat)
+                .labelsHidden()
+                .multilineTextAlignment(.trailing)
+        }
+    }
+
+    private func rect(_ get: @escaping (CGRect) -> CGFloat, _ set: @escaping (inout CGRect, CGFloat) -> Void) -> Binding<Double> {
+        Binding(
+            get: { Double(model.geometry.map { get($0.rect) } ?? 0) },
+            set: { newValue in
+                guard var g = model.geometry else { return }
+                set(&g.rect, CGFloat(newValue))
+                model.geometry = g
+            }
+        )
+    }
+
+    private var radius: Binding<Double> {
+        Binding(
+            get: { Double(model.geometry?.cornerRadius ?? 0) },
+            set: { newValue in
+                guard var g = model.geometry else { return }
+                g.cornerRadius = min(max(0, CGFloat(newValue)), g.maximumCornerRadius)
+                model.geometry = g
+            }
+        )
+    }
+
+    private var cornerStyle: Binding<CornerStyle> {
+        Binding(
+            get: { model.geometry?.cornerStyle ?? .continuous },
+            set: { model.geometry?.cornerStyle = $0 }
+        )
+    }
+}
