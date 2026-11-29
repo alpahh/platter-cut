@@ -45,7 +45,7 @@ public enum GlassStyle {
         let rimWidth = options.rimWidth ?? max(1.5, card.rect.width / 1122 * 2.5)
         let cardMask = MaskRenderer.render(card, width: w, height: h, origin: origin).values
         let rimInner = MaskRenderer.render(inset(card, by: rimWidth), width: w, height: h, origin: origin).values
-        let zone = MaskRenderer.render(inset(card, by: rimWidth * 2.5), width: w, height: h, origin: origin).values
+        let zone = MaskRenderer.render(inset(card, by: max(rimWidth * 2.5, card.rect.width / 1122 * 10)), width: w, height: h, origin: origin).values
         var art = [UInt8](repeating: 0, count: w * h)
         if options.keepArtwork, let artwork = layout.artwork {
             art = MaskRenderer.render(artwork, width: w, height: h, origin: origin).values
