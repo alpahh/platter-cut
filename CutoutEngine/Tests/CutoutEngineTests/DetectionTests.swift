@@ -19,6 +19,18 @@ enum Canvas {
         return RGBAImage(width: width, height: height, colorSpace: space, pixels: pixels)
     }
 
+    static func scaled(_ image: RGBAImage, to width: Int) throws -> CGImage {
+        let source = try image.makeCGImage()
+        let height = Int((Double(image.height) * Double(width) / Double(image.width)).rounded())
+        let ctx = CGContext(
+            data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+            space: image.colorSpace, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        )!
+        ctx.interpolationQuality = .high
+        ctx.draw(source, in: CGRect(x: 0, y: 0, width: width, height: height))
+        return ctx.makeImage()!
+    }
+
     static func gray(_ v: CGFloat, _ a: CGFloat = 1) -> CGColor { CGColor(gray: v / 255, alpha: a) }
     static func rgb(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat) -> CGColor { CGColor(red: r / 255, green: g / 255, blue: b / 255, alpha: 1) }
 
@@ -37,12 +49,15 @@ enum Canvas {
         ctx.fill(CGRect(x: 0, y: 1450, width: width, height: 4))
     }
 
-    static func lockScreen(card: CGRect, notifications: [CGRect] = []) -> RGBAImage {
+    static func lockScreen(card: CGRect, notifications: [CGRect] = [], cover: Bool = false) -> RGBAImage {
         make(width: 1206, height: 2622) { ctx in
             wallpaper(ctx, width: 1206, height: 2622)
             let g = CardGeometry(rect: card, cornerRadius: 72)
             fill(ctx, g, gray(235))
             fill(ctx, GlassStyle.inset(g, by: 2), gray(70))
+            if cover, let art = CardLayout.preset(kind: .lockScreenPlayer, card: card, imageWidth: 1206, miniCover: true).artwork {
+                fill(ctx, art, rgb(20, 20, 30))
+            }
             ctx.setFillColor(gray(255))
             ctx.fill(CGRect(x: card.minX + 240, y: card.minY + 60, width: 600, height: 40))
             ctx.fill(CGRect(x: card.minX + 60, y: card.minY + 230, width: 1000, height: 14))
@@ -154,6 +169,15 @@ struct DetectionTests {
         #expect(layout.artwork == nil)
     }
 
+    @Test(arguments: [594.0, 495.0])
+    func miniCoverIsSeenWhenItIsThere(height: Double) throws {
+        let card = CGRect(x: 42, y: 1300, width: 1122, height: height)
+        let with = try #require(Detector.detect(Canvas.lockScreen(card: card, cover: true)))
+        #expect(with.artwork != nil)
+        let without = try #require(Detector.detect(Canvas.lockScreen(card: card, cover: false)))
+        #expect(without.artwork == nil)
+    }
+
     @Test func miniCoverCanBeForced() {
         let compact = CGRect(x: 42, y: 0, width: 1122, height: 435)
         #expect(CardLayout.preset(kind: .lockScreenPlayer, card: compact, imageWidth: 1206).artwork == nil)
@@ -181,6 +205,20 @@ struct DetectionTests {
         let image = Canvas.lockScreen(card: expected)
         #expect(Detector.detect(image, kind: .shareCard) == nil)
         #expect(Detector.detect(image, kind: .lockScreenPlayer) != nil)
+    }
+
+    @Test func scaleComesFromScreenWidth() {
+        #expect(CardLayout.pixelsPerPoint(forImageWidth: 1206) == 3)
+        #expect(CardLayout.pixelsPerPoint(forImageWidth: 1179) == 3)
+        #expect(CardLayout.pixelsPerPoint(forImageWidth: 750) == 2)
+        #expect(abs(CardLayout.pixelsPerPoint(forImageWidth: 603) - 1.5) < 0.001)
+    }
+
+    @Test func findsAPlayerInAShrunkScreenshot() throws {
+        let full = Canvas.lockScreen(card: CGRect(x: 42, y: 1200, width: 1122, height: 594), notifications: Canvas.notificationStack(from: 1200 + 594 + 24, count: 2))
+        let small = try RGBAImage(cgImage: Canvas.scaled(full, to: 603))
+        let layout = try #require(Detector.detect(small))
+        #expect(Self.close(layout.card.rect, CGRect(x: 21, y: 600, width: 561, height: 297), tolerance: 2), "\(layout.card.rect)")
     }
 
     @Test func presetScalesWithDevice() {

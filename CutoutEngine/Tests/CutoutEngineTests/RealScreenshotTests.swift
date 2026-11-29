@@ -65,6 +65,14 @@ struct RealScreenshotTests {
         #expect(abs(Int(glass.alpha(127, 127)) - 117) <= 6, "empty mini-cover spot should be plain glass")
     }
 
+    @Test(.enabled(if: LocalFixtures.has("notification.jpeg")))
+    func detectsThePlayerAboveANotificationInAShrunkScreenshot() throws {
+        let layout = try #require(Detector.detect(LocalFixtures.image("notification.jpeg")))
+        #expect(layout.kind == .lockScreenPlayer)
+        #expect(DetectionTests.close(layout.card.rect, CGRect(x: 10, y: 353, width: 261, height: 118), tolerance: 2), "\(layout.card.rect)")
+        #expect(layout.artwork != nil)
+    }
+
     @Test func detectsTheShareCard() throws {
         let layout = try #require(Detector.detect(LocalFixtures.image("share-story.jpeg")))
         #expect(layout.kind == .shareCard)
