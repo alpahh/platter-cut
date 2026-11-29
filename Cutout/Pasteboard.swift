@@ -10,12 +10,13 @@ enum Pasteboard {
     ]
 
     static func readImage(from pasteboard: NSPasteboard = .general) -> (image: CGImage, name: String)? {
-        if let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL] {
+        if let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL], !urls.isEmpty {
             for url in urls {
                 if let image = try? ImageLoader.load(contentsOf: url) {
                     return (image, url.deletingPathExtension().lastPathComponent)
                 }
             }
+            return nil
         }
         for type in imageTypes {
             if let data = pasteboard.data(forType: type), let image = try? ImageLoader.load(data: data) {

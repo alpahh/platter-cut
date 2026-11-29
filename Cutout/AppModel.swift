@@ -326,21 +326,35 @@ final class AppModel {
     }
 
     func handleDrop(_ providers: [NSItemProvider]) -> Bool {
-        guard let provider = providers.first else { return false }
-        if provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) {
+        let files = providers.filter { $0.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) }
+        if !files.isEmpty {
+            Task {
+                for provider in files {
+                    guard let url = await Self.fileURL(from: provider) else { continue }
+                    if let image = try? ImageLoader.load(contentsOf: url) {
+                        load(image: image, name: url.deletingPathExtension().lastPathComponent)
+                        return
+                    }
+                }
+                errorMessage = "none of those files are images"
+            }
+            return true
+        }
+        guard let provider = providers.first(where: { $0.hasItemConformingToTypeIdentifier(UTType.image.identifier) }) else {
+            return false
+        }
+        provider.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { data, _ in
+            guard let data else { return }
+            Task { @MainActor in self.load(data: data, name: "dropped") }
+        }
+        return true
+    }
+
+    nonisolated static func fileURL(from provider: NSItemProvider) async -> URL? {
+        await withCheckedContinuation { continuation in
             _ = provider.loadObject(ofClass: URL.self) { url, _ in
-                guard let url else { return }
-                Task { @MainActor in self.load(url: url) }
+                continuation.resume(returning: url)
             }
-            return true
         }
-        if provider.hasItemConformingToTypeIdentifier(UTType.image.identifier) {
-            provider.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { data, _ in
-                guard let data else { return }
-                Task { @MainActor in self.load(data: data, name: "dropped") }
-            }
-            return true
-        }
-        return false
     }
 }
