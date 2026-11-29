@@ -53,7 +53,7 @@ final class AppModel {
         detecting = false
         if let found {
             kind = found.kind
-            miniCover = nil
+            miniCover = found.kind == .lockScreenPlayer ? found.artwork != nil : nil
             geometry = found.card
             selectedEdges = []
             detectionNote = nil
