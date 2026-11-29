@@ -25,6 +25,27 @@ struct InspectorView: View {
                 }
             }
 
+            Section("Style") {
+                Picker("Style", selection: $model.style) {
+                    Text("Glass").tag(OutputStyle.glass)
+                    Text("Exact").tag(OutputStyle.exact)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                if model.style == .glass {
+                    LabeledContent("Tint") {
+                        HStack {
+                            Slider(value: $model.tintOpacity, in: 0...1)
+                            Text("\(Int((model.tintOpacity * 100).rounded()))%")
+                                .monospacedDigit()
+                                .frame(width: 40, alignment: .trailing)
+                        }
+                    }
+                } else {
+                    Toggle("Clean edges", isOn: $model.defringe)
+                }
+            }
+
             Section("Result") {
                 PreviewView(model: model)
             }
@@ -34,12 +55,12 @@ struct InspectorView: View {
                 HStack {
                     Button("Copy") { model.copyCutout() }
                     Button("Save…") { model.saveCutout() }
-                    Spacer()
-                    if let item = model.shareItem, let cutout = model.cutout {
-                        ShareLink(item: item, preview: SharePreview(model.exportName, image: Image(decorative: cutout, scale: 1)))
-                    }
+                    Button("Save Both…") { model.saveBoth() }
                 }
                 .disabled(model.cutout == nil)
+                if let item = model.shareItem, let cutout = model.cutout {
+                    ShareLink(item: item, preview: SharePreview(model.exportName, image: Image(decorative: cutout, scale: 1)))
+                }
             }
 
             Section("Frame") {

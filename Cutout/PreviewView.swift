@@ -47,7 +47,6 @@ struct PreviewView: View {
             .labelsHidden()
 
             HStack {
-                Toggle("Clean edges", isOn: $model.defringe)
                 Spacer()
                 Button("Choose Photo…") { model.choosePreviewPhoto() }
                     .controlSize(.small)

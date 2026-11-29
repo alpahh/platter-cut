@@ -3,6 +3,12 @@ import CutoutEngine
 import SwiftUI
 import UniformTypeIdentifiers
 
+enum OutputStyle: String, CaseIterable, Identifiable {
+    case glass, exact
+    var id: Self { self }
+    var fileSuffix: String { self == .glass ? "glass" : "cutout" }
+}
+
 @Observable
 final class AppModel {
     var source: CGImage?
@@ -19,6 +25,8 @@ final class AppModel {
     var exportSRGB = false
     var zoom: CGFloat?
     var fitScale: CGFloat = 1
+    var style = OutputStyle.glass
+    var tintOpacity: Double = 117.0 / 255
     var kind = CardKind.lockScreenPlayer
     var detecting = false
     var detectionNote: String?
@@ -69,16 +77,31 @@ final class AppModel {
 
     var colorHandling: PNGExport.ColorHandling { exportSRGB ? .sRGB : .preserve }
 
-    var exportName: String { "\(sourceName)-cutout" }
+    var exportName: String { "\(sourceName)-\(style.fileSuffix)" }
+
+    var glassOptions: GlassStyle.Options {
+        var o = GlassStyle.Options.recommended(for: kind)
+        o.tintOpacity = Float(tintOpacity)
+        return o
+    }
+
+    nonisolated static func render(_ style: OutputStyle, pixels: RGBAImage, layout: CardLayout, defringe: Bool, glass: GlassStyle.Options) throws -> CGImage {
+        switch style {
+        case .exact:
+            return try Cutout.make(from: pixels, geometry: layout.card, options: .init(defringe: defringe)).makeCGImage()
+        case .glass:
+            return try GlassStyle.render(source: pixels, layout: layout, options: glass).makeCGImage()
+        }
+    }
 
     var shareItem: CutoutPNG? {
         cutout.map { CutoutPNG(image: $0, color: colorHandling, name: exportName) }
     }
 
-    func currentCutout() -> CGImage? {
-        guard let pixels = sourcePixels, let g = geometry else { return nil }
+    func currentCutout(_ which: OutputStyle? = nil) -> CGImage? {
+        guard let pixels = sourcePixels, let layout else { return nil }
         do {
-            return try Cutout.make(from: pixels, geometry: g, options: .init(defringe: defringe)).makeCGImage()
+            return try Self.render(which ?? style, pixels: pixels, layout: layout, defringe: defringe, glass: glassOptions)
         } catch {
             errorMessage = "the frame isn't on the screenshot"
             return nil
@@ -114,24 +137,43 @@ final class AppModel {
         }
     }
 
+    func saveBoth() {
+        guard let exact = currentCutout(.exact), let glass = currentCutout(.glass) else { return }
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.png]
+        panel.nameFieldStringValue = "\(sourceName).png"
+        panel.message = "saves name-cutout.png and name-glass.png"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        let folder = url.deletingLastPathComponent()
+        let stem = url.deletingPathExtension().lastPathComponent
+        do {
+            try PNGExport.write(exact, to: folder.appending(path: "\(stem)-cutout.png"), color: colorHandling)
+            try PNGExport.write(glass, to: folder.appending(path: "\(stem)-glass.png"), color: colorHandling)
+        } catch {
+            errorMessage = "couldn't save next to \(url.lastPathComponent)"
+        }
+    }
+
     struct PreviewKey: Hashable {
         var version: Int
-        var geometry: CardGeometry?
+        var layout: CardLayout?
         var defringe: Bool
+        var style: OutputStyle
+        var tint: Double
     }
 
     var previewKey: PreviewKey {
-        PreviewKey(version: sourceVersion, geometry: geometry, defringe: defringe)
+        PreviewKey(version: sourceVersion, layout: layout, defringe: defringe, style: style, tint: tintOpacity)
     }
 
     func refreshCutout() async {
-        guard let pixels = sourcePixels, let g = geometry else {
+        guard let pixels = sourcePixels, let layout else {
             cutout = nil
             return
         }
-        let options = Cutout.Options(defringe: defringe)
+        let style = style, defringe = defringe, glass = glassOptions
         let result = await Task.detached(priority: .userInitiated) {
-            try? Cutout.make(from: pixels, geometry: g, options: options).makeCGImage()
+            try? Self.render(style, pixels: pixels, layout: layout, defringe: defringe, glass: glass)
         }.value
         if !Task.isCancelled { cutout = result }
     }
