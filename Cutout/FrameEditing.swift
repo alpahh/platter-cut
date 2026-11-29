@@ -51,6 +51,18 @@ enum FrameEditing {
         return CGRect(x: min(minX, maxX), y: min(minY, maxY), width: abs(maxX - minX), height: abs(maxY - minY))
     }
 
+    static func flipped(_ edges: Set<FrameEdge>, of rect: CGRect, by d: CGSize) -> Set<FrameEdge> {
+        var out = edges
+        func swap(_ a: FrameEdge, _ b: FrameEdge) {
+            if out.contains(a) { out.remove(a); out.insert(b) }
+        }
+        if edges.contains(.left), rect.minX + d.width > rect.maxX { swap(.left, .right) }
+        if edges.contains(.right), rect.maxX + d.width < rect.minX { swap(.right, .left) }
+        if edges.contains(.top), rect.minY + d.height > rect.maxY { swap(.top, .bottom) }
+        if edges.contains(.bottom), rect.maxY + d.height < rect.minY { swap(.bottom, .top) }
+        return out
+    }
+
     static func keepingInside(_ rect: CGRect, size: CGSize) -> CGRect {
         var r = rect
         r.size.width = min(r.width, size.width)

@@ -71,8 +71,8 @@ final class AppModel {
 
     var displayScale: CGFloat { zoom ?? fitScale }
 
-    func zoomIn() { zoom = min(16, displayScale * 1.5) }
-    func zoomOut() { zoom = max(0.05, displayScale / 1.5) }
+    func zoomIn() { zoom = min(max(16, displayScale), displayScale * 1.5) }
+    func zoomOut() { zoom = max(min(0.02, displayScale), displayScale / 1.5) }
     func zoomToFit() { zoom = nil }
     func actualSize() { zoom = 1 }
 
@@ -262,6 +262,7 @@ final class AppModel {
             let r = FrameEditing.clippedEdges(FrameEditing.moving(edges, of: original, by: d), size: size)
             guard r.width >= 1, r.height >= 1 else { return }
             geometry?.rect = r
+            selectedEdges = FrameEditing.flipped(edges, of: original, by: d)
         }
     }
 
