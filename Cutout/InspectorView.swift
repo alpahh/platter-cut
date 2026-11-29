@@ -3,6 +3,7 @@ import SwiftUI
 
 struct InspectorView: View {
     @Bindable var model: AppModel
+    @AppStorage("advancedMode") private var advanced = false
 
     private let numberFormat = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0...2))
 
@@ -32,12 +33,14 @@ struct InspectorView: View {
             }
 
             Section("Style") {
-                Picker("Style", selection: $model.style) {
-                    Text("Glass").tag(OutputStyle.glass)
-                    Text("Exact").tag(OutputStyle.exact)
+                if advanced {
+                    Picker("Style", selection: $model.style) {
+                        Text("Glass").tag(OutputStyle.glass)
+                        Text("Exact").tag(OutputStyle.exact)
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
                 if model.style == .glass {
                     LabeledContent("Tint") {
                         HStack {
@@ -69,7 +72,9 @@ struct InspectorView: View {
                 HStack {
                     Button("Copy") { model.copyCutout() }
                     Button("Save…") { model.saveCutout() }
-                    Button("Save Both…") { model.saveBoth() }
+                    if advanced {
+                        Button("Save Both…") { model.saveBoth() }
+                    }
                 }
                 .disabled(model.cutout == nil)
                 if let item = model.shareItem, let cutout = model.cutout {
@@ -113,6 +118,9 @@ struct InspectorView: View {
             }
         }
         .formStyle(.grouped)
+        .onChange(of: advanced, initial: true) {
+            if !advanced { model.style = .glass }
+        }
         .disabled(model.geometry == nil)
         .task(id: model.previewKey) {
             try? await Task.sleep(for: .milliseconds(50))

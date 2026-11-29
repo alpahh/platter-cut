@@ -28,5 +28,9 @@ struct CutoutApp: App {
                     .keyboardShortcut("9")
             }
         }
+
+        Settings {
+            SettingsView()
+        }
     }
 }
