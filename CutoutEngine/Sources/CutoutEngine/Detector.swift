@@ -62,17 +62,55 @@ public enum Detector {
             horizontal[y] = sum / Float((x1 - x0) / 2)
         }
 
-        var best: (score: Float, top: Int, height: Int, inside: Float, outside: Float) = (-.infinity, 0, 0, 0, 0)
+        let sorted = vertical.sorted()
+        let weakLimit = 0.35 * sorted[min(sorted.count - 1, Int(Double(sorted.count) * 0.9))]
+        var weakPrefix = [Int](repeating: 0, count: h + 1)
+        for y in 0..<h { weakPrefix[y + 1] = weakPrefix[y] + (vertical[y] < weakLimit ? 1 : 0) }
+        func weakFraction(_ a: Int, _ b: Int) -> Float {
+            let lo = max(0, a), hi = min(h, b)
+            return hi > lo ? Float(weakPrefix[hi] - weakPrefix[lo]) / Float(hi - lo) : 1
+        }
+
+        let straight = Int(Double(radius) * 1.6)
+        var gradient = [Float](repeating: 0, count: w * h)
+        for y in 1..<(h - 1) {
+            for x in max(1, xl - 4)..<min(w - 1, xr + 4) {
+                let i = y * w + x
+                let c = lum[i]
+                gradient[i] = max(abs(c - lum[i - 1]), abs(lum[i + 1] - c), abs(c - lum[i - w]), abs(lum[i + w] - c))
+            }
+        }
+        let cornerOffsets = cornerPoints(width: CGFloat(xr - xl), radius: CGFloat(radius), reach: CGFloat(straight))
+        var cornerTop = [Float](repeating: 0, count: h)
+        var cornerBottom = [Float](repeating: 0, count: h)
+        for y in 0..<h {
+            var top: Float = 0, bottom: Float = 0, n: Float = 0
+            for (dx, dy) in cornerOffsets {
+                let yt = y + dy, yb = y - 1 - dy
+                let xa = xl + dx, xb = xr - 1 - dx
+                guard xa > 0, xb < w - 1 else { continue }
+                n += 2
+                if yt > 0 && yt < h - 1 { top += gradient[yt * w + xa] + gradient[yt * w + xb] }
+                if yb > 0 && yb < h - 1 { bottom += gradient[yb * w + xa] + gradient[yb * w + xb] }
+            }
+            cornerTop[y] = n > 0 ? top / n : 0
+            cornerBottom[y] = n > 0 ? bottom / n : 0
+        }
+
+        var best: (score: Float, top: Int, height: Int, inside: Float) = (-.infinity, 0, 0, 0)
         let topStart = Int(Double(h) * 0.2)
         for top in topStart..<(h - minH) {
             for height in minH...maxH where top + height < h {
-                let inside = meanV(top + radius, top + height - radius)
-                let outside = 0.5 * (meanV(top - 2 * radius, top - 2) + meanV(top + height + 2, top + height + 2 * radius))
-                let score = inside - outside + 0.5 * (horizontal[top] + horizontal[top + height])
-                if score > best.score { best = (score, top, height, inside, outside) }
+                let bottom = top + height
+                guard weakFraction(top + straight, bottom - straight) <= 0.1 else { continue }
+                let inside = meanV(top + straight, bottom - straight)
+                let score = inside + cornerTop[top] + cornerBottom[bottom] + 0.5 * (horizontal[top] + horizontal[bottom])
+                if score > best.score { best = (score, top, height, inside) }
             }
         }
-        guard best.score.isFinite, best.inside > 4, best.inside > best.outside * 2 else { return nil }
+        guard best.score.isFinite, best.inside > 4,
+              cornerTop[best.top] > best.inside * 0.3, cornerBottom[best.top + best.height] > best.inside * 0.3
+        else { return nil }
 
         let rows = (best.top + radius)..<(best.top + best.height - radius)
         func columnStrength(_ x: Int) -> Float {
@@ -90,6 +128,36 @@ public enum Detector {
         let leftEdge = outermost(left, step: -1, columnStrength)
         let rightEdge = outermost(right, step: 1, columnStrength)
         return CGRect(x: leftEdge, y: top, width: rightEdge - leftEdge, height: bottom - top)
+    }
+
+    static func cornerPoints(width: CGFloat, radius: CGFloat, reach: CGFloat) -> [(Int, Int)] {
+        let shape = CardGeometry(rect: CGRect(x: 0, y: 0, width: width, height: reach * 4), cornerRadius: radius)
+        var points = Set<[Int]>()
+        var last: CGPoint?
+        func add(_ p: CGPoint) {
+            guard p.x < reach, p.y < reach else { return }
+            points.insert([Int(p.x.rounded(.down)), Int(p.y.rounded(.down))])
+        }
+        MaskRenderer.path(for: shape).flattened(threshold: 0.25).applyWithBlock { element in
+            let e = element.pointee
+            switch e.type {
+            case .moveToPoint:
+                last = e.points[0]
+            case .addLineToPoint:
+                if let a = last {
+                    let b = e.points[0]
+                    let steps = max(1, Int((hypot(b.x - a.x, b.y - a.y)).rounded(.up)))
+                    for k in 0...steps {
+                        let t = CGFloat(k) / CGFloat(steps)
+                        add(CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t))
+                    }
+                }
+                last = e.points[0]
+            default:
+                break
+            }
+        }
+        return points.map { ($0[0], $0[1]) }
     }
 
     static func outermost(_ boundary: Int, step: Int, _ strength: (Int) -> Float) -> Int {
