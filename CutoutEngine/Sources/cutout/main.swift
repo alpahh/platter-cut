@@ -14,6 +14,7 @@ usage: cutout <screenshot> [options]
   --radius r                 corner radius in pixels (with --rect)
   --circular                 plain circular corners instead of Apple's continuous ones
   --tint 0...1               glass tint opacity (default 0.46)
+  --rim 0...1                light edge line on the glass (default 0, off)
   --no-defringe              keep exact cutout edges as they are
   --srgb                     convert to sRGB instead of keeping the screenshot's profile
   -o, --output path          output file or folder (default: next to the screenshot)
@@ -40,6 +41,7 @@ var cornerStyle = CornerStyle.continuous
 var style = Style.both
 var kind: CardKind?
 var tint: Float?
+var rim: Float?
 var defringe = true
 var color = PNGExport.ColorHandling.preserve
 var output: String?
@@ -75,6 +77,9 @@ while !args.isEmpty {
     case "--tint":
         guard let t = Float(value(after: a)), (0...1).contains(t) else { fail("--tint wants a number from 0 to 1") }
         tint = t
+    case "--rim":
+        guard let r = Float(value(after: a)), (0...1).contains(r) else { fail("--rim wants a number from 0 to 1") }
+        rim = r
     case "--circular": cornerStyle = .circular
     case "--no-defringe": defringe = false
     case "--srgb": color = .sRGB
@@ -146,6 +151,7 @@ do {
     if style != .exact {
         var options = GlassStyle.Options.recommended(for: layout.kind)
         if let tint { options.tintOpacity = tint }
+        if let rim { options.rimOpacity = rim }
         let glass = try GlassStyle.render(source: pixels, layout: layout, options: options)
         let url = destination("glass")
         try PNGExport.write(glass.makeCGImage(), to: url, color: color)
