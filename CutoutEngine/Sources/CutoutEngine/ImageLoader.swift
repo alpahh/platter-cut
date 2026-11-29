@@ -19,14 +19,15 @@ public enum ImageLoader {
 
     private static func firstImage(of source: CGImageSource) throws -> CGImage {
         guard CGImageSourceGetCount(source) > 0 else { throw CutoutError.unsupportedImage }
-        let options: [CFString: Any] = [
-            kCGImageSourceCreateThumbnailFromImageAlways: true,
-            kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceThumbnailMaxPixelSize: maxPixelSize(of: source),
-        ]
-        if let oriented = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary),
-           isRotated(source) {
-            return oriented
+        if isRotated(source) {
+            let options: [CFString: Any] = [
+                kCGImageSourceCreateThumbnailFromImageAlways: true,
+                kCGImageSourceCreateThumbnailWithTransform: true,
+                kCGImageSourceThumbnailMaxPixelSize: maxPixelSize(of: source),
+            ]
+            if let oriented = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) {
+                return oriented
+            }
         }
         guard let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
             throw CutoutError.unsupportedImage
