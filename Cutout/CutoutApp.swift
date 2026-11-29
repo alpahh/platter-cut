@@ -17,6 +17,16 @@ struct CutoutApp: App {
                     .keyboardShortcut("o")
             }
             EditCommands(model: model)
+            CommandGroup(after: .toolbar) {
+                Button("Zoom In") { model.zoomIn() }
+                    .keyboardShortcut("=")
+                Button("Zoom Out") { model.zoomOut() }
+                    .keyboardShortcut("-")
+                Button("Actual Size") { model.actualSize() }
+                    .keyboardShortcut("0")
+                Button("Zoom to Fit") { model.zoomToFit() }
+                    .keyboardShortcut("9")
+            }
         }
     }
 }

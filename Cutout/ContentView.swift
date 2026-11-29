@@ -19,6 +19,17 @@ struct ContentView: View {
                 .inspectorColumnWidth(min: 260, ideal: 300, max: 400)
         }
         .toolbar {
+            if model.source != nil {
+                ToolbarItemGroup(placement: .principal) {
+                    Button { model.zoomOut() } label: { Label("Zoom Out", systemImage: "minus.magnifyingglass") }
+                    Text("\(Int((model.displayScale * 100).rounded()))%")
+                        .monospacedDigit()
+                        .frame(minWidth: 48)
+                    Button { model.zoomIn() } label: { Label("Zoom In", systemImage: "plus.magnifyingglass") }
+                    Button("Fit") { model.zoomToFit() }
+                    Button("1:1") { model.actualSize() }
+                }
+            }
             ToolbarItem(placement: .primaryAction) {
                 Button {
                     showInspector.toggle()

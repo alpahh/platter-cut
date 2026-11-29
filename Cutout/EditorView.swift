@@ -3,7 +3,6 @@ import SwiftUI
 
 struct EditorView: View {
     @Bindable var model: AppModel
-    @State private var zoom: CGFloat?
     @State private var drag: FrameDrag?
     @FocusState private var focused: Bool
 
@@ -11,18 +10,16 @@ struct EditorView: View {
         GeometryReader { geo in
             let size = model.imageSize
             let fit = max(0.02, min((geo.size.width - 40) / max(size.width, 1), (geo.size.height - 40) / max(size.height, 1)))
-            let scale = zoom ?? fit
+            let scale = model.zoom ?? fit
             ScrollView([.horizontal, .vertical]) {
                 canvas(size: size, scale: scale)
                     .padding(20)
                     .frame(minWidth: geo.size.width, minHeight: geo.size.height)
             }
-            .overlay(alignment: .bottomTrailing) {
-                ZoomBar(scale: scale, fit: fit, zoom: $zoom)
-            }
+            .onChange(of: fit, initial: true) { model.fitScale = fit }
         }
         .background(Color(nsColor: .underPageBackgroundColor))
-        .focusable()
+        .focusable(interactions: .edit)
         .focused($focused)
         .focusEffectDisabled()
         .onAppear { focused = true }
@@ -69,29 +66,5 @@ struct EditorView: View {
                 if let drag { model.applyDrag(drag, from: start, to: now) }
             }
             .onEnded { _ in drag = nil }
-    }
-}
-
-struct ZoomBar: View {
-    var scale: CGFloat
-    var fit: CGFloat
-    @Binding var zoom: CGFloat?
-
-    var body: some View {
-        HStack(spacing: 10) {
-            Button { zoom = max(0.05, scale / 1.5) } label: { Image(systemName: "minus.magnifyingglass") }
-            Text("\(Int((scale * 100).rounded()))%")
-                .monospacedDigit()
-                .frame(minWidth: 44)
-            Button { zoom = min(16, scale * 1.5) } label: { Image(systemName: "plus.magnifyingglass") }
-            Divider().frame(height: 14)
-            Button("Fit") { zoom = nil }
-            Button("1:1") { zoom = 1 }
-        }
-        .buttonStyle(.borderless)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 7)
-        .background(.regularMaterial, in: Capsule())
-        .padding(14)
     }
 }

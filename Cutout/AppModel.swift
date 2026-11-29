@@ -17,6 +17,15 @@ final class AppModel {
     var previewBackground = PreviewBackground.checkerboard
     var previewPhoto: CGImage?
     var exportSRGB = false
+    var zoom: CGFloat?
+    var fitScale: CGFloat = 1
+
+    var displayScale: CGFloat { zoom ?? fitScale }
+
+    func zoomIn() { zoom = min(16, displayScale * 1.5) }
+    func zoomOut() { zoom = max(0.05, displayScale / 1.5) }
+    func zoomToFit() { zoom = nil }
+    func actualSize() { zoom = 1 }
 
     var colorHandling: PNGExport.ColorHandling { exportSRGB ? .sRGB : .preserve }
 
@@ -127,6 +136,7 @@ final class AppModel {
         }
         source = image
         sourceVersion += 1
+        zoom = nil
         cutout = nil
         sourceName = name
         geometry = Self.startingGeometry(for: CGSize(width: image.width, height: image.height))
