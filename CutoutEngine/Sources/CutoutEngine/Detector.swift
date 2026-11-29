@@ -196,7 +196,7 @@ public enum Detector {
         var result = boundary
         for d in 1...4 {
             let candidate = boundary + d * step
-            if strength(candidate) >= reference * 0.4 { result = candidate }
+            if strength(candidate) >= reference * 0.5 { result = candidate }
         }
         return result
     }
