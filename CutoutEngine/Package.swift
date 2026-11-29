@@ -6,9 +6,11 @@ let package = Package(
     platforms: [.macOS(.v26), .iOS(.v26)],
     products: [
         .library(name: "CutoutEngine", targets: ["CutoutEngine"]),
+        .executable(name: "cutout", targets: ["cutout"]),
     ],
     targets: [
         .target(name: "CutoutEngine"),
+        .executableTarget(name: "cutout", dependencies: ["CutoutEngine"]),
         .testTarget(
             name: "CutoutEngineTests",
             dependencies: ["CutoutEngine"],
