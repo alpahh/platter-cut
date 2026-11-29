@@ -9,5 +9,10 @@ let package = Package(
     ],
     targets: [
         .target(name: "CutoutEngine"),
+        .testTarget(
+            name: "CutoutEngineTests",
+            dependencies: ["CutoutEngine"],
+            resources: [.copy("Fixtures")]
+        ),
     ]
 )
