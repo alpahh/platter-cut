@@ -12,6 +12,19 @@ struct InspectorView: View {
                 PreviewView(model: model)
             }
 
+            Section("Export") {
+                Toggle("Convert to sRGB", isOn: $model.exportSRGB)
+                HStack {
+                    Button("Copy") { model.copyCutout() }
+                    Button("Save…") { model.saveCutout() }
+                    Spacer()
+                    if let item = model.shareItem, let cutout = model.cutout {
+                        ShareLink(item: item, preview: SharePreview(model.exportName, image: Image(decorative: cutout, scale: 1)))
+                    }
+                }
+                .disabled(model.cutout == nil)
+            }
+
             Section("Frame") {
                 Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 8) {
                     GridRow {

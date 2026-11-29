@@ -16,6 +16,54 @@ final class AppModel {
     var cutout: CGImage?
     var previewBackground = PreviewBackground.checkerboard
     var previewPhoto: CGImage?
+    var exportSRGB = false
+
+    var colorHandling: PNGExport.ColorHandling { exportSRGB ? .sRGB : .preserve }
+
+    var exportName: String { "\(sourceName)-cutout" }
+
+    var shareItem: CutoutPNG? {
+        cutout.map { CutoutPNG(image: $0, color: colorHandling, name: exportName) }
+    }
+
+    func currentCutout() -> CGImage? {
+        guard let pixels = sourcePixels, let g = geometry else { return nil }
+        do {
+            return try Cutout.make(from: pixels, geometry: g, options: .init(defringe: defringe)).makeCGImage()
+        } catch {
+            errorMessage = "the frame isn't on the screenshot"
+            return nil
+        }
+    }
+
+    func copyCutout() {
+        guard let image = currentCutout() else { return }
+        do {
+            let png = try PNGExport.data(for: image, color: colorHandling)
+            let pasteboard = NSPasteboard.general
+            pasteboard.clearContents()
+            pasteboard.declareTypes([.png, .tiff], owner: nil)
+            pasteboard.setData(png, forType: .png)
+            if let tiff = NSBitmapImageRep(data: png)?.tiffRepresentation {
+                pasteboard.setData(tiff, forType: .tiff)
+            }
+        } catch {
+            errorMessage = "couldn't make the png"
+        }
+    }
+
+    func saveCutout() {
+        guard let image = currentCutout() else { return }
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.png]
+        panel.nameFieldStringValue = "\(exportName).png"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            try PNGExport.write(image, to: url, color: colorHandling)
+        } catch {
+            errorMessage = "couldn't save to \(url.lastPathComponent)"
+        }
+    }
 
     struct PreviewKey: Hashable {
         var version: Int

@@ -21,12 +21,14 @@ struct PreviewView: View {
         VStack(alignment: .leading, spacing: 10) {
             ZStack {
                 background
-                if let cutout = model.cutout {
+                if let cutout = model.cutout, let item = model.shareItem {
                     Image(decorative: cutout, scale: 1)
                         .resizable()
                         .interpolation(.high)
                         .aspectRatio(contentMode: .fit)
                         .padding(14)
+                        .draggable(item)
+                        .help("drag me out")
                 } else {
                     ProgressView().controlSize(.small)
                 }
