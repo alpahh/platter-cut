@@ -8,7 +8,7 @@ usage: cutout <screenshot> [options]
 
   with no --rect it finds the lock screen player or share card by itself
 
-  --style exact|glass|both   what to make (default: both)
+  --style glass|exact|both   what to make (default: glass)
   --kind player|share        skip guessing what the screenshot is
   --rect x,y,w,h             card frame in pixels, top-left origin (decimals ok)
   --radius r                 corner radius in pixels (with --rect)
@@ -38,7 +38,7 @@ var input: String?
 var rect: CGRect?
 var radius: CGFloat?
 var cornerStyle = CornerStyle.continuous
-var style = Style.both
+var style = Style.glass
 var kind: CardKind?
 var tint: Float?
 var rim: Float?
