@@ -2,11 +2,19 @@ import SwiftUI
 
 @main
 struct CutoutApp: App {
+    @State private var model = AppModel()
+
     var body: some Scene {
         Window("Cutout", id: "main") {
-            ContentView()
+            ContentView(model: model)
                 .frame(minWidth: 900, minHeight: 600)
         }
         .windowToolbarStyle(.unified)
+        .commands {
+            CommandGroup(replacing: .newItem) {
+                Button("Open…") { model.openPanel() }
+                    .keyboardShortcut("o")
+            }
+        }
     }
 }
