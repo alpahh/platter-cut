@@ -10,6 +10,23 @@ if it finds the wrong thing u can just drag the frame urself
 
 mac app, swift, no libraries, nothing gets uploaded anywhere
 
+## download
+
+**[download Cutout.dmg](https://github.com/alpahh/platter-cut/releases/latest/download/Cutout.dmg)** (needs macOS 26 or newer, works on apple silicon + intel)
+
+open the dmg and drag Cutout into Applications
+
+first time u open it mac will say it cant verify the app, thats bc i dont pay apple 99€ a year lol. its fine:
+1. open Cutout once, click **Done** on the warning
+2. go to **System Settings → Privacy & Security**, scroll down, click **Open Anyway** next to Cutout
+3. open it again and confirm
+
+if it says the app is **damaged** instead, run this once in terminal and try again:
+
+```
+xattr -dr com.apple.quarantine /Applications/Cutout.app
+```
+
 theres also a little cli in `CutoutEngine/` if u like terminals:
 
 ```
