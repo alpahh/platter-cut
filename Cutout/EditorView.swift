@@ -46,7 +46,7 @@ struct EditorView: View {
                 Image(decorative: source, scale: 1)
                     .resizable()
                     .interpolation(scale >= 2 ? .none : .high)
-                FrameOverlay(geometry: model.geometry, scale: scale, selectedEdges: model.selectedEdges)
+                FrameOverlay(geometry: model.geometry, artwork: model.layout?.artwork, scale: scale, selectedEdges: model.selectedEdges)
             }
             .frame(width: size.width * scale, height: size.height * scale)
             .contentShape(Rectangle())

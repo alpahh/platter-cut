@@ -19,6 +19,46 @@ final class AppModel {
     var exportSRGB = false
     var zoom: CGFloat?
     var fitScale: CGFloat = 1
+    var kind = CardKind.lockScreenPlayer
+    var detecting = false
+    var detectionNote: String?
+
+    var layout: CardLayout? {
+        guard let geometry, let source else { return nil }
+        var l = CardLayout.preset(kind: kind, card: geometry.rect, imageWidth: source.width)
+        l.card = geometry
+        return l
+    }
+
+    func detect(kind forced: CardKind?) async {
+        guard let pixels = sourcePixels else { return }
+        let version = sourceVersion
+        detecting = true
+        let found = await Task.detached(priority: .userInitiated) {
+            if let forced { return Detector.detect(pixels, kind: forced) }
+            return Detector.detect(pixels)
+        }.value
+        guard version == sourceVersion else { return }
+        detecting = false
+        if let found {
+            kind = found.kind
+            geometry = found.card
+            selectedEdges = []
+            detectionNote = nil
+        } else {
+            let what = forced.map { $0.displayName.lowercased() } ?? "player or share card"
+            detectionNote = "couldn't find the \(what), drag the frame yourself"
+        }
+    }
+
+    func setKind(_ newKind: CardKind) {
+        guard newKind != kind else { return }
+        kind = newKind
+        if let rect = geometry?.rect, let source {
+            geometry?.cornerRadius = CardLayout.preset(kind: newKind, card: rect, imageWidth: source.width).card.cornerRadius
+        }
+        Task { await detect(kind: newKind) }
+    }
 
     var displayScale: CGFloat { zoom ?? fitScale }
 
@@ -141,6 +181,8 @@ final class AppModel {
         sourceName = name
         geometry = Self.startingGeometry(for: CGSize(width: image.width, height: image.height))
         selectedEdges = []
+        detectionNote = nil
+        Task { await detect(kind: nil) }
     }
 
     func beginDrag(at point: CGPoint, tolerance: CGFloat) -> FrameDrag {

@@ -3,6 +3,7 @@ import SwiftUI
 
 struct FrameOverlay: View {
     var geometry: CardGeometry?
+    var artwork: CardGeometry?
     var scale: CGFloat
     var selectedEdges: Set<FrameEdge>
 
@@ -19,6 +20,12 @@ struct FrameOverlay: View {
 
             ctx.stroke(Path(rect), with: .color(.white.opacity(0.55)), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
             ctx.stroke(card, with: .color(.yellow), lineWidth: 1.5)
+
+            if let art = artwork {
+                let r = CGRect(x: art.rect.minX * scale, y: art.rect.minY * scale, width: art.rect.width * scale, height: art.rect.height * scale)
+                let scaledArt = CardGeometry(rect: r, cornerRadius: art.effectiveCornerRadius * scale, cornerStyle: art.cornerStyle)
+                ctx.stroke(Path(MaskRenderer.path(for: scaledArt)), with: .color(.cyan.opacity(0.9)), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+            }
 
             for edge in selectedEdges {
                 var line = Path()

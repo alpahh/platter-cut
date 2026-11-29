@@ -8,6 +8,23 @@ struct InspectorView: View {
 
     var body: some View {
         Form {
+            Section("Card") {
+                Picker("Type", selection: Binding(get: { model.kind }, set: { model.setKind($0) })) {
+                    Text("Player").tag(CardKind.lockScreenPlayer)
+                    Text("Share card").tag(CardKind.shareCard)
+                }
+                .pickerStyle(.segmented)
+                HStack {
+                    Button("Find It Again") { Task { await model.detect(kind: model.kind) } }
+                    if model.detecting { ProgressView().controlSize(.small) }
+                }
+                if let note = model.detectionNote {
+                    Text(note)
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                }
+            }
+
             Section("Result") {
                 PreviewView(model: model)
             }
