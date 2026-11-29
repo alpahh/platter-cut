@@ -302,9 +302,21 @@ final class AppModel {
     func openLaunchArgument() {
         guard !openedLaunchArgument else { return }
         openedLaunchArgument = true
-        let files = CommandLine.arguments.dropFirst().filter { FileManager.default.fileExists(atPath: $0) }
-        if let path = files.first {
-            load(url: URL(filePath: path))
+        clearExportFolder()
+        let base = ProcessInfo.processInfo.environment["PWD"].map { URL(filePath: $0, directoryHint: .isDirectory) }
+        var candidates: [String] = []
+        var skipNext = false
+        for argument in CommandLine.arguments.dropFirst() {
+            if skipNext { skipNext = false; continue }
+            if argument.hasPrefix("-") { skipNext = true; continue }
+            candidates.append(argument)
+        }
+        guard let argument = candidates.first else { return }
+        let url = argument.hasPrefix("/") ? URL(filePath: argument) : URL(filePath: argument, relativeTo: base)
+        if FileManager.default.fileExists(atPath: url.path) {
+            load(url: url)
+        } else if candidates.count == 1 {
+            errorMessage = "couldn't find \(argument)"
         }
     }
 
