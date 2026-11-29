@@ -49,6 +49,13 @@ struct ExportTests {
         #expect(Array(data.prefix(8)) == [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
     }
 
+    @Test func linearSourcesAreWorkedOnInAGammaSpace() {
+        #expect(RGBAImage.workingSpace(for: CGColorSpace(name: CGColorSpace.linearSRGB)).name == CGColorSpace.sRGB)
+        #expect(RGBAImage.workingSpace(for: CGColorSpace(name: CGColorSpace.extendedLinearDisplayP3)).name == CGColorSpace.displayP3)
+        #expect(RGBAImage.workingSpace(for: CGColorSpace(name: CGColorSpace.displayP3)).name == CGColorSpace.displayP3)
+        #expect(RGBAImage.workingSpace(for: CGColorSpace(name: CGColorSpace.genericGrayGamma2_2)).name == CGColorSpace.sRGB)
+    }
+
     @Test func garbageDataIsRejected() {
         #expect(throws: CutoutError.unsupportedImage) {
             try ImageLoader.load(data: Data("not an image".utf8))

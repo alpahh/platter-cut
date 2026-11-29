@@ -18,12 +18,7 @@ public struct RGBAImage: Sendable {
     }
 
     public init(cgImage: CGImage) throws {
-        let space: CGColorSpace
-        if let s = cgImage.colorSpace, s.model == .rgb {
-            space = s
-        } else {
-            space = CGColorSpace(name: CGColorSpace.sRGB)!
-        }
+        let space = Self.workingSpace(for: cgImage.colorSpace)
         guard let format = vImage_CGImageFormat(
             bitsPerComponent: 8,
             bitsPerPixel: 32,
@@ -46,6 +41,15 @@ public struct RGBAImage: Sendable {
             }
         }
         self.init(width: w, height: h, colorSpace: space, pixels: out)
+    }
+
+    static func workingSpace(for space: CGColorSpace?) -> CGColorSpace {
+        guard let space, space.model == .rgb else { return CGColorSpace(name: CGColorSpace.sRGB)! }
+        let name = (space.name as String?) ?? ""
+        let linear = name.localizedCaseInsensitiveContains("linear") || CGColorSpaceUsesExtendedRange(space)
+        guard linear else { return space }
+        let p3 = name.localizedCaseInsensitiveContains("P3")
+        return CGColorSpace(name: p3 ? CGColorSpace.displayP3 : CGColorSpace.sRGB)!
     }
 
     public func makeCGImage() throws -> CGImage {
