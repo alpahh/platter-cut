@@ -118,6 +118,10 @@ do {
         if let found {
             let r = found.card.rect
             print("found \(found.kind.rawValue) at \(Int(r.minX)),\(Int(r.minY)),\(Int(r.width)),\(Int(r.height)) radius \(found.card.cornerRadius)")
+            if found.kind == .lockScreenPlayer {
+                let contrast = Detector.miniCoverContrast(in: pixels, card: r)
+                print("mini cover \(found.artwork != nil ? "yes" : "no") (edge contrast \(String(format: "%.1f", contrast)))")
+            }
         } else {
             print("found nothing")
         }
