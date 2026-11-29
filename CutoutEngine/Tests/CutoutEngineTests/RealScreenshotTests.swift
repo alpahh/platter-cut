@@ -73,6 +73,30 @@ struct RealScreenshotTests {
         #expect(layout.artwork != nil)
     }
 
+    struct Expected: Sendable, CustomTestStringConvertible {
+        var file: String
+        var rect: CGRect
+        var cover: Bool
+        var testDescription: String { file }
+    }
+
+    static let moreScreenshots: [Expected] = [
+        Expected(file: "full-player.png", rect: CGRect(x: 42, y: 1737, width: 1122, height: 501), cover: true),
+        Expected(file: "big-cover.png", rect: CGRect(x: 42, y: 1803, width: 1122, height: 435), cover: false),
+        Expected(file: "full-player-notification.png", rect: CGRect(x: 42, y: 1515, width: 1122, height: 501), cover: true),
+        Expected(file: "big-cover-overlap.png", rect: CGRect(x: 42, y: 1581, width: 1122, height: 435), cover: false),
+        Expected(file: "big-cover-small.jpeg", rect: CGRect(x: 10, y: 420, width: 261, height: 103), cover: false),
+    ]
+
+    @Test(arguments: moreScreenshots)
+    func detectsMoreScreenshots(_ e: Expected) throws {
+        guard LocalFixtures.has(e.file) else { return }
+        let layout = try #require(Detector.detect(LocalFixtures.image(e.file)))
+        #expect(layout.kind == .lockScreenPlayer)
+        #expect(DetectionTests.close(layout.card.rect, e.rect, tolerance: 1), "\(e.file): \(layout.card.rect)")
+        #expect((layout.artwork != nil) == e.cover)
+    }
+
     @Test func detectsTheShareCard() throws {
         let layout = try #require(Detector.detect(LocalFixtures.image("share-story.jpeg")))
         #expect(layout.kind == .shareCard)
