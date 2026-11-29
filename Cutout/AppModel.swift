@@ -57,6 +57,14 @@ final class AppModel {
         )
     }
 
+    func pasteScreenshot() {
+        guard let pasted = Pasteboard.readImage() else {
+            errorMessage = "nothing image-shaped on the clipboard"
+            return
+        }
+        load(image: pasted.image, name: pasted.name)
+    }
+
     func openPanel() {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.image]

@@ -15,6 +15,7 @@ struct CutoutApp: App {
                 Button("Open…") { model.openPanel() }
                     .keyboardShortcut("o")
             }
+            EditCommands(model: model)
         }
     }
 }
