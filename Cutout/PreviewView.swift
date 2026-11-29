@@ -29,6 +29,10 @@ struct PreviewView: View {
                         .padding(14)
                         .draggable(item)
                         .help("drag me out")
+                } else if model.previewFailed {
+                    Text("the frame isn't on the screenshot")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 } else if model.source != nil {
                     ProgressView().controlSize(.small)
                 } else {

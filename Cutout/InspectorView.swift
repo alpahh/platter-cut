@@ -122,18 +122,18 @@ struct InspectorView: View {
         Binding(
             get: { Double(model.geometry.map { get($0.rect) } ?? 0) },
             set: { newValue in
-                guard var g = model.geometry else { return }
-                set(&g.rect, CGFloat(newValue))
-                model.geometry = g
+                guard newValue.isFinite, var rect = model.geometry?.rect else { return }
+                set(&rect, CGFloat(newValue))
+                model.setRect(rect)
             }
         )
     }
 
     private var radius: Binding<Double> {
         Binding(
-            get: { Double(model.geometry?.cornerRadius ?? 0) },
+            get: { Double(model.geometry?.effectiveCornerRadius ?? 0) },
             set: { newValue in
-                guard var g = model.geometry else { return }
+                guard newValue.isFinite, var g = model.geometry else { return }
                 g.cornerRadius = min(max(0, CGFloat(newValue)), g.maximumCornerRadius)
                 model.geometry = g
             }

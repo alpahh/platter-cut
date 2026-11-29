@@ -20,6 +20,7 @@ final class AppModel {
     var sourceVersion = 0
     var defringe = true
     var cutout: CGImage?
+    var previewFailed = false
     var previewBackground = PreviewBackground.checkerboard
     var previewPhoto: CGImage?
     var exportSRGB = false
@@ -175,7 +176,10 @@ final class AppModel {
         let result = await Task.detached(priority: .userInitiated) {
             try? Self.render(style, pixels: pixels, layout: layout, defringe: defringe, glass: glass)
         }.value
-        if !Task.isCancelled { cutout = result }
+        if !Task.isCancelled {
+            cutout = result
+            previewFailed = result == nil
+        }
     }
 
     func choosePreviewPhoto() {
@@ -259,6 +263,15 @@ final class AppModel {
             guard r.width >= 1, r.height >= 1 else { return }
             geometry?.rect = r
         }
+    }
+
+    func setRect(_ rect: CGRect) {
+        let size = imageSize
+        guard [rect.minX, rect.minY, rect.width, rect.height].allSatisfy(\.isFinite) else { return }
+        var r = rect.standardized
+        r.size.width = min(max(1, r.width), size.width)
+        r.size.height = min(max(1, r.height), size.height)
+        geometry?.rect = FrameEditing.keepingInside(r, size: size)
     }
 
     func nudge(by d: CGSize) {
