@@ -76,21 +76,6 @@ when u tap the cover it gets big and the player has no little picture anymore. t
 </tr>
 </table>
 
-### ⚠️ dont do this: player on top of the cover
-
-<table>
-<tr><th>screenshot</th><th>exact</th><th>glass</th></tr>
-<tr>
-<td><img src="docs/examples/4-big-cover-overlap-screenshot.jpg" width="200"></td>
-<td><img src="docs/examples/4-big-cover-overlap-exact.png" width="300"></td>
-<td><img src="docs/examples/4-big-cover-overlap-glass.png" width="300"></td>
-</tr>
-</table>
-
-see how the player goes into the cover here? it should **not** look like that. the player is see through, so the cover shines through it and around the top edge and that messes with the transparency (u get the cover colors + a dark line at the top in the exact one). glass hides most of it but its still not clean
-
-happens when a notification pushes the player up. clear the notification or take the screenshot again so theres a gap between the cover and the player, like in the big cover one above
-
 ### tiny screenshot
 
 works on small ones too (like when u send it thru a messenger) but it looks blurry ofc. use the full size screenshot if u can
