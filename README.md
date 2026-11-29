@@ -37,26 +37,50 @@ i tested with apple music on ios 27. dont expect it to work on your stuff lol
 
 ## examples
 
-what comes out. its actually transparent, i just put it on white here so u can see it
+left is the screenshot i dropped in, right is what comes out. its actually transparent, i just put it on white here so u can see it
 
 ### normal player
 
-<img src="docs/examples/1-full-player-glass.png" width="420">
+<table>
+<tr><th>screenshot</th><th>glass</th></tr>
+<tr>
+<td><img src="docs/examples/1-full-player-screenshot.jpg" width="200"></td>
+<td><img src="docs/examples/1-full-player-glass.png" width="420"></td>
+</tr>
+</table>
 
 ### with a notification under it
 
 notifications dont bother it, it only takes the player
 
-<img src="docs/examples/2-full-player-notification-glass.png" width="420">
+<table>
+<tr><th>screenshot</th><th>glass</th></tr>
+<tr>
+<td><img src="docs/examples/2-full-player-notification-screenshot.jpg" width="200"></td>
+<td><img src="docs/examples/2-full-player-notification-glass.png" width="420"></td>
+</tr>
+</table>
 
 ### big cover
 
 when u tap the cover it gets big and the player has no little picture anymore. thats fine, u just get the player without it
 
-<img src="docs/examples/3-big-cover-glass.png" width="420">
+<table>
+<tr><th>screenshot</th><th>glass</th></tr>
+<tr>
+<td><img src="docs/examples/3-big-cover-screenshot.jpg" width="200"></td>
+<td><img src="docs/examples/3-big-cover-glass.png" width="420"></td>
+</tr>
+</table>
 
 ### tiny screenshot
 
 works on small ones too (like when u send it thru a messenger) but it looks blurry ofc. use the full size screenshot if u can
 
-<img src="docs/examples/5-small-screenshot-glass.png" width="420">
+<table>
+<tr><th>screenshot</th><th>glass</th></tr>
+<tr>
+<td><img src="docs/examples/5-small-screenshot-screenshot.jpg" width="200"></td>
+<td><img src="docs/examples/5-small-screenshot-glass.png" width="420"></td>
+</tr>
+</table>
