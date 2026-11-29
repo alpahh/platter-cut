@@ -6,12 +6,43 @@ public enum Detector {
     }
 
     public static func detect(_ image: RGBAImage, kind: CardKind) -> CardLayout? {
-        let rect: CGRect?
         switch kind {
-        case .lockScreenPlayer: rect = findPlayer(in: image)
-        case .shareCard: rect = findShareCard(in: image)
+        case .lockScreenPlayer:
+            guard let rect = findPlayer(in: image) else { return nil }
+            let cover = miniCoverContrast(in: image, card: rect) >= 24
+            return CardLayout.preset(kind: kind, card: rect, imageWidth: image.width, miniCover: cover)
+        case .shareCard:
+            return findShareCard(in: image).map { CardLayout.preset(kind: kind, card: $0, imageWidth: image.width) }
         }
-        return rect.map { CardLayout.preset(kind: kind, card: $0, imageWidth: image.width) }
+    }
+
+    public static func miniCoverContrast(in image: RGBAImage, card: CGRect) -> Float {
+        guard let art = CardLayout.preset(kind: .lockScreenPlayer, card: card, imageWidth: image.width, miniCover: true).artwork?.rect else { return 0 }
+        let s = CardLayout.pixelsPerPoint(forImageWidth: image.width)
+        let offset = max(1, Int((2 * s).rounded()))
+        let skip = art.width * 0.2
+        func lum(_ x: Int, _ y: Int) -> Float? {
+            guard x >= 0, y >= 0, x < image.width, y < image.height else { return nil }
+            let p = (y * image.width + x) * 4
+            return 0.2126 * Float(image.pixels[p]) + 0.7152 * Float(image.pixels[p + 1]) + 0.0722 * Float(image.pixels[p + 2])
+        }
+        var total: Float = 0, count: Float = 0
+        func sample(_ inside: (Int, Int), _ outside: (Int, Int)) {
+            guard let a = lum(inside.0, inside.1), let b = lum(outside.0, outside.1) else { return }
+            total += abs(a - b)
+            count += 1
+        }
+        for t in stride(from: art.minX + skip, to: art.maxX - skip, by: 1) {
+            let x = Int(t)
+            sample((x, Int(art.minY) + offset), (x, Int(art.minY) - offset - 1))
+            sample((x, Int(art.maxY) - offset - 1), (x, Int(art.maxY) + offset))
+        }
+        for t in stride(from: art.minY + skip, to: art.maxY - skip, by: 1) {
+            let y = Int(t)
+            sample((Int(art.minX) + offset, y), (Int(art.minX) - offset - 1, y))
+            sample((Int(art.maxX) - offset - 1, y), (Int(art.maxX) + offset, y))
+        }
+        return count > 0 ? total / count : 0
     }
 
     static func luminance(_ image: RGBAImage) -> [Float] {
@@ -104,7 +135,7 @@ public enum Detector {
                 let bottom = top + height
                 guard weakFraction(top + straight, bottom - straight) <= 0.1 else { continue }
                 let inside = meanV(top + straight, bottom - straight)
-                let score = inside + cornerTop[top] + cornerBottom[bottom] + 0.5 * (horizontal[top] + horizontal[bottom])
+                let score = inside + 2 * (cornerTop[top] + cornerBottom[bottom]) + 0.5 * (horizontal[top] + horizontal[bottom])
                 if score > best.score { best = (score, top, height, inside) }
             }
         }
