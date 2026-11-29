@@ -28,6 +28,7 @@ final class AppModel {
     var fitScale: CGFloat = 1
     var style = OutputStyle.glass
     var tintOpacity: Double = 117.0 / 255
+    var rimOpacity: Double = 0
     var kind = CardKind.lockScreenPlayer
     var miniCover: Bool?
     var detecting = false
@@ -85,6 +86,7 @@ final class AppModel {
     var glassOptions: GlassStyle.Options {
         var o = GlassStyle.Options.recommended(for: kind)
         o.tintOpacity = Float(tintOpacity)
+        o.rimOpacity = Float(rimOpacity)
         return o
     }
 
@@ -163,10 +165,11 @@ final class AppModel {
         var defringe: Bool
         var style: OutputStyle
         var tint: Double
+        var rim: Double
     }
 
     var previewKey: PreviewKey {
-        PreviewKey(version: sourceVersion, layout: layout, defringe: defringe, style: style, tint: tintOpacity)
+        PreviewKey(version: sourceVersion, layout: layout, defringe: defringe, style: style, tint: tintOpacity, rim: rimOpacity)
     }
 
     func refreshCutout() async {

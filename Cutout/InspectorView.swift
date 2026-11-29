@@ -47,6 +47,14 @@ struct InspectorView: View {
                                 .frame(width: 40, alignment: .trailing)
                         }
                     }
+                    LabeledContent("Rim") {
+                        HStack {
+                            Slider(value: $model.rimOpacity, in: 0...1)
+                            Text(model.rimOpacity == 0 ? "off" : "\(Int((model.rimOpacity * 100).rounded()))%")
+                                .monospacedDigit()
+                                .frame(width: 40, alignment: .trailing)
+                        }
+                    }
                 } else {
                     Toggle("Clean edges", isOn: $model.defringe)
                 }
